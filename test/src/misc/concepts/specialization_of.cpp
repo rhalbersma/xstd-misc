@@ -21,13 +21,13 @@ struct blocks
 
 // The adaptors this is for: each backend named by its own template.
 template<xstd::specialization_of<std::vector> Owner>
-class vector_view
+struct vector_view
 {
         Owner* m_owner{};
 };
 
 template<xstd::specialization_of<blocks> Bits>
-class blocks_adaptor
+struct blocks_adaptor
 {
         Bits* m_bits{};
 };

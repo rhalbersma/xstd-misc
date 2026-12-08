@@ -27,7 +27,7 @@ jobs:
   msvc_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@02ba21676a44d1aa8150e6d2555db82bcd491515
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
     with:
       # A pull request builds only the floor and ceiling rungs, in Debug. The
       # all gate cannot see what was skipped, so the nightly canary covers it,
@@ -38,7 +38,7 @@ jobs:
   msvc_x86:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@02ba21676a44d1aa8150e6d2555db82bcd491515
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
     with:
       arch: x86
       tiers: qualification
