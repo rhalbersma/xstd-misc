@@ -4,6 +4,13 @@ Each release of xstd-misc, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## 0.2.1 (2026-12-09)
+
+The headers are unchanged from 0.2.0.
+
+- The tests build under Clang 24, which diagnoses a private field that a class template never reads (#135).
+- CI runs on rhalbersma/cpp-ci v0.17.0 (#135).
+
 ## 0.2.0 (2026-11-10)
 
 ### Boost.Hash2 is opt-in
