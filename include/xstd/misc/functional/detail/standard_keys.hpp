@@ -124,7 +124,9 @@ constexpr auto tag_invoke(hash_append_tag const&, Provider const&, Hash& h, Flav
         auto const word                 = [&](std::size_t first, std::size_t count) -> std::uint64_t {
                 auto w = std::uint64_t{0};
                 for (auto i = count; i > 0; --i) {
-                        w = (w << static_cast<unsigned>(std::numeric_limits<unsigned char>::digits)) | bytes[first + i - 1];
+                        auto const significance = first + i - 1;
+                        auto const index        = std::endian::native == std::endian::little ? significance : sizeof(T) - 1 - significance;
+                        w                       = (w << static_cast<unsigned>(std::numeric_limits<unsigned char>::digits)) | bytes[index];
                 }
                 return w;
         };
@@ -134,7 +136,7 @@ constexpr auto tag_invoke(hash_append_tag const&, Provider const&, Hash& h, Flav
                 // x87's 80 bits: a 64-bit significand, then a 16-bit sign and exponent, then padding to 12 or 16 bytes.
                 Provider::hash_append(h, f, word(0, sizeof(std::uint64_t)));
                 Provider::hash_append(h, f, static_cast<std::uint16_t>(word(sizeof(std::uint64_t), sizeof(std::uint16_t))));
-        } else if constexpr (sizeof(T) == 2 * sizeof(std::uint64_t) and std::numeric_limits<T>::digits == binary128_digits and std::endian::native == std::endian::little) {
+        } else if constexpr (sizeof(T) == 2 * sizeof(std::uint64_t) and std::numeric_limits<T>::digits == binary128_digits) {
                 Provider::hash_append(h, f, word(0, sizeof(std::uint64_t)));
                 Provider::hash_append(h, f, word(sizeof(std::uint64_t), sizeof(std::uint64_t)));
         } else {
