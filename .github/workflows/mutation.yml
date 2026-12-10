@@ -12,8 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 # Weekly: each clause of each constraint is deleted in turn, and the run fails on a deletion no test notices that
-# tools/delete-clauses-survivors.toml does not accept, or on an accepted one a test now kills. A failure opens an
-# issue, or comments on the open one.
+# tools/delete-clauses-survivors.toml does not accept, or on an accepted one a test now kills. That failure opens an
+# issue, or comments on the open one; a failure to set up the toolchain only fails the run.
 on:
   schedule:
     - cron: '17 5 * * 3'
@@ -24,6 +24,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+    outputs:
+      deletions: ${{ steps.deletions.outcome }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,11 +60,12 @@ jobs:
           echo "CPLUS_INCLUDE_PATH=${RUNNER_TEMP}/boost/include" >> "${GITHUB_ENV}"
 
       - name: Delete each clause, and compile the tests against each mutant
+        id: deletions
         run: python3 -I tools/delete-clauses.py
 
   report:
     needs: [delete-clauses]
-    if: failure() && github.event_name == 'schedule'
+    if: failure() && github.event_name == 'schedule' && needs.delete-clauses.outputs.deletions == 'failure'
     runs-on: ubuntu-24.04
     permissions:
       issues: write
