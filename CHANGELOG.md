@@ -4,11 +4,14 @@ Each release of xstd-misc, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
-## Unreleased
+## 0.2.2 (2026-12-11)
 
 - `xstd::hash<long double>` builds on big-endian targets whose `long double` is IEEE binary128, such as s390x, and
-  hashes the same value there as on a little-endian one; a 16-bit floating-point key hashes its value, not its byte
-  order, on a big-endian target.
+  hashes the same value there as on a little-endian one. A 16-bit floating-point key hashes its value, not its byte
+  order, on a big-endian target (#137).
+- The nightly canary reports how its dispatched runs ended, in one issue labelled `canary` kept open while any of them
+  fails (#137).
+- CI runs on rhalbersma/cpp-ci v0.18.0 (#137).
 
 ## 0.2.1 (2026-12-09)
 
