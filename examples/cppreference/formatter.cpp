@@ -6,7 +6,7 @@
 // Distributed under the Creative Commons Attribution-ShareAlike 3.0 Unported License and the GNU Free Documentation
 // License, as cppreference.com's content is: see LICENSE in this directory.
 
-#include <xstd/misc/format/digest.hpp> // formatter
+#include <xstd/misc/format/digest.hpp> // IWYU pragma: keep; formatter
 #include <boost/hash2/digest.hpp>      // digest
 #include <format>                      // format
 #include <iostream>                    // cout

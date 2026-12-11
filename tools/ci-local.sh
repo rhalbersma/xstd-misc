@@ -7,12 +7,12 @@
 # Runs the GitHub Actions jobs' Linux legs on what setup-toolchain.sh installs, so a change is green here before it
 # waits on CI's runners. The legs this repository's workflow stubs take from cpp-ci run through cpp-ci's
 # tools/ci_local.py, at the commit the stubs pin, which reads them from the stubs themselves; this repository's own
-# legs, layering, draft and site, run here beside them. The draft leg is the one no workflow runs: it fetches the
+# legs, audit, draft and site, run here beside them. The draft leg is the one no workflow runs: it fetches the
 # working draft the headers cite and checks that what they copy from it still reads as it does. Legs run cheapest
 # first and the run stops at the first that fails. Each leg works under build/ci-local/<leg>, logs to
 # build/ci-local/<leg>.log, and the run ends in one line per leg.
 #
-#   tools/ci-local.sh --quick                before a commit: actionlint, format, layering, GCC 15, clang 22, clang-tidy 22
+#   tools/ci-local.sh --quick                before a commit: actionlint, format, audit, GCC 15, clang 22, clang-tidy 22
 #   tools/ci-local.sh                        before a push or a pull request: every leg
 #   tools/ci-local.sh gcc-17-svn clang-tidy-24-svn   the legs named, in the order given
 #   tools/ci-local.sh --keep-going ...       every leg asked for, whatever fails
@@ -36,12 +36,14 @@ readonly cpp_ci
 ci_local=(python3 -I "${cpp_ci}/tools/ci_local.py" --caller "${root}" --out "${out}" --deps "${deps}")
 
 # This repository's own legs, the cheap checks, after format.
-readonly own_checks=(layering draft site)
-readonly quick_legs=(actionlint format layering gcc-15 clang-22 clang-tidy-22)
+readonly own_checks=(audit draft site)
+readonly quick_legs=(actionlint format audit gcc-15 clang-22 clang-tidy-22)
 
-# cpp-ci's layering check, from the pinned checkout, over the folder kinds tools/layering.toml names.
-layering() {
-        (cd "${root}" && python3 -I "${cpp_ci}/.github/actions/layering/layering.py" tools/layering.toml)
+# The Audit workflow's checks: the include comments, the qualified ranges::, and cpp-ci's layering check from the
+# pinned checkout over the folder kinds tools/layering.toml names.
+audit() {
+        (cd "${root}" && python3 -I tools/include_comments.py && python3 -I tools/qualified_ranges.py \
+                && python3 -I "${cpp_ci}/.github/actions/layering/layering.py" tools/layering.toml)
 }
 
 # The working draft at the tag the headers cite, from the draft's own repository, then the check of their wording.
@@ -76,7 +78,7 @@ all_legs() {
 
 run_leg() {
         case "$1" in
-                layering) layering > "${out}/$1.log" 2>&1 ;;
+                audit) audit > "${out}/$1.log" 2>&1 ;;
                 draft) draft > "${out}/$1.log" 2>&1 ;;
                 site) site > "${out}/$1.log" 2>&1 ;;
                 *) "${ci_local[@]}" "$1" > "${out}/$1.run" 2>&1 ;;
