@@ -151,7 +151,7 @@ Two rules make every header deletable on its own, and every folder too:
   do, as `functional/hash.hpp` builds on `functional/detail/hasher.hpp`.
 - **A folder's own `detail/` is private to it.** What a second folder needs moves to the shared `detail/`.
 
-cpp-ci's layering action, in the Layering workflow and `tools/ci-local.sh layering`, checks all of it from the
+cpp-ci's layering action, in the Audit workflow and `tools/ci-local.sh audit`, checks all of it from the
 `#include` lines against [`tools/layering.toml`](tools/layering.toml), and fails on a folder that file does not
 classify, so a new folder says which kind it is before it lands. A public header keeps its path when its definition
 moves down: users include the front, and the front stays where it was.
@@ -236,7 +236,7 @@ change is meant to be comment-only, and that every marker still sits on the line
 ## Pull requests and CI
 
 A push to a pull request runs dozens of jobs, though each compiler ladder builds only its floor and ceiling rungs,
-in Debug; a merge into `main` runs none of them, as the nightly canary runs the full matrix there. Pull requests whose
+in Debug; a merge into `main` runs none of them, as the weekly canary runs the full matrix there. Pull requests whose
 CI runs side by side finish no sooner for it: each waits longer for its first result, and every merge makes the
 others' runs stale. CI is therefore a queue, one pull request long, across xstd-ints, xstd-bits, xstd-misc and cpp-ci,
 which draw on one account's runners.

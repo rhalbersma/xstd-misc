@@ -18,15 +18,19 @@ When adding or changing a public utility:
 
 This repository enforces its quality bar through CI rather than through review discretion. A PR is mergeable once every required check below is green; none of these are aspirational:
 
-- **Every compiler/platform leg passes.** See the table in [README.md](README.md) for the current matrix (GCC, Clang, Clang-CL, MSVC, MinGW, Apple Clang). Every leg is required, including every `Development` leg (`17-SVN`, `24-SVN`, `2026-Preview`) and the `libc++` leg: xstd tracks the development channel deliberately and none of these are advisory. On a pull request each ladder builds only its floor and ceiling rungs, in Debug, while the single-purpose legs beside it run as they are; the nightly canary builds every rung and build type on `main`.
+- **Every compiler/platform leg passes.** See the table in [README.md](README.md) for the current matrix (GCC, Clang, Clang-CL, MSVC, MinGW, Apple Clang). Every leg is required, including every `Development` leg (`17-SVN`, `24-SVN`, `2026-Preview`) and the `libc++` leg: xstd tracks the development channel deliberately and none of these are advisory. On a pull request each ladder builds only its floor and ceiling rungs, in Debug, while the single-purpose legs beside it run as they are; the weekly canary builds every rung and build type on `main`.
 - **`clang-tidy` is clean.** The [Clang-Tidy workflow](.github/workflows/clang-tidy.yml) runs the checks in [`.clang-tidy`](.clang-tidy) with `WarningsAsErrors: '*'` over the public headers, so any finding fails the job outright - there is no "advisory, fix later" mode.
 - **Line and branch coverage stay at 100%, project-wide and for the PR's own diff.** [`codecov.yml`](.github/codecov.yml) sets both the `project` and `patch` Codecov status checks to a 100% target with zero tolerance, backed by the [Coverage workflow](.github/workflows/coverage.yml)'s own `gcovr --fail-under-line 100 --fail-under-branch 100` gate. New code needs a test that exercises every line and branch it adds; existing coverage may not regress. Excluded from this bar: `assert(...)` contract checks (their failure path is undefined behavior by design, not something a correct test can hit), compiler-synthesized `= default;` special members (gcov cannot attribute a hit counter to them regardless of how often they run), and the exception-unwinding branch gcc/gcov attaches to any call that could throw (`--exclude-throw-branches`/`--exclude-unreachable-branches`) - not a code path a test can meaningfully hit either.
 - **No new sanitizer failures.** The [sanitizers workflow](.github/workflows/sanitizers.yml) must stay green.
 - **The public headers stay self-sufficient.** Each header is compiled as its own translation unit (see `test/CMakeLists.txt`); don't rely on include order from another header.
+- **A public header's compile cost does not grow unremarked.** The [Compile budget workflow](.github/workflows/compile-budget.yml) compiles each public header on its own under Clang, on a pull request that changes `include/`, and compares it with the base: it fails when a header's preprocessed lines, class template instantiations or function template instantiations grow by more than 5%, and reports the frontend's time beside them without gating on it. It is not a required check: growth the change earns is said so in the pull request, and the table in the job's summary shows which header grew and by how much.
 - **The README's examples compile.** `test/CMakeLists.txt` writes each ```` ```cpp ```` block of [README.md](README.md) to a translation unit of its own, `readme.example<n>`, built with the tests' warnings on every leg.
 - **The reference's examples print what their pages show.** [`examples/CMakeLists.txt`](examples/CMakeLists.txt) builds each example written here, and [`examples/cppreference/CMakeLists.txt`](examples/cppreference/CMakeLists.txt) each one ported from cppreference.com, with the tests' warnings on every leg. CTest runs each as `example.<group>.<header>` or `example.cppreference.<page>`, and [`examples/check_output.cmake`](examples/check_output.cmake) compares what it prints with the `.out` beside it, line endings aside. The site build fails on a header page with no Example section and on an example no page shows.
 - **The documentation site builds.** The [Pages workflow](.github/workflows/pages.yml) runs `mkdocs build --strict` over the README and `doc/`, which fails on a link to a page or an anchor that does not exist, and deploys the site from `main`.
 - **The library stays a leaf.** `test/CMakeLists.txt` fails the configure step if any public header includes `<xstd/ints/...>` or `<xstd/bits/...>`. A facility that needs one of them belongs in that library, not here.
+- **Every name an include's comment lists is used.** The [Audit workflow](.github/workflows/audit.yml) runs `python3 tools/include_comments.py`, which fails on a name in an include's trailing comment that the file's code does not use, over `include/`, `test/` and `examples/`. `misc-include-cleaner` checks the include itself, and only over the public headers. An `IWYU pragma: export` or `IWYU pragma: keep` line lists what the include provides rather than what the file spells, and is exempt.
+- **Every `ranges::` says whose ranges it means.** The same job runs `python3 tools/qualified_ranges.py`, which fails on a `ranges::` in the code of those trees that is not written `std::ranges::`, `xstd::ranges::` or `::ranges::` (range-v3). Inside `namespace xstd`, an unqualified `ranges::` finds a sibling library's `xstd::ranges` before either of the others.
+- **The headers are layered.** The same job runs [rhalbersma/cpp-ci](https://github.com/rhalbersma/cpp-ci)'s layering action over [`tools/layering.toml`](tools/layering.toml), which names each folder's kind. It fails if the shared `include/xstd/misc/detail/` includes a public xstd-misc header, if two folders under `include/xstd/misc/` include each other's headers, directly or through others, if any header but an umbrella includes a public header, or if a folder's own `detail/` header is included from another folder, and on a folder the configuration does not classify.
 - **`clang-format` is clean.** The [Clang-Format workflow](.github/workflows/clang-format.yml) runs `clang-format --dry-run --Werror` over every header, test source and example against [`.clang-format`](.clang-format), so any diff fails the job. Run `clang-format -i` on changed files before pushing.
 - **Workflow files pass `actionlint`.** The [Actionlint workflow](.github/workflows/actionlint.yml) validates GitHub Actions syntax and expressions.
 - **The documented consumption methods work.** The [Consumption workflow](.github/workflows/consumption.yml) builds a consumer using `find_package`, `add_subdirectory`, and `FetchContent`.
@@ -53,14 +57,14 @@ bits and 64-bit members keep their 8-byte alignment under MSVC's own ABI.
 
 The `s390x` row is the one big-endian leg: GCC 15's s390x cross compiler, in Debug, with the
 tests run under QEMU's user-mode emulator. Emulation is several times slower than native, so
-the nightly canary dispatches it, and no pull request runs it.
+the weekly canary dispatches it, and no pull request runs it.
 
 The `Android` row builds with NDK r30 for arm64-v8a at API 35, 36 and 37, Android 15, 16 and 17, in Debug at
 `-O1`: each level's bionic declarations and the NDK's libc++, with the tests statically linked and run under QEMU's
 user-mode emulator rather than on a device. The `iOS` row builds for the iOS Simulator at the deployment targets of
 iOS 18, 26 and 27, which turn libc++'s availability markup on, each with the newest Xcode on the macOS image that
 carries that release's simulator, and runs the tests on that release's own runtime. Both run on every pull request,
-and the nightly canary dispatches them on `main`.
+and the weekly canary dispatches them on `main`.
 
 The GCC and Clang with libc++ workflows each add a `std_test_suites` leg, on the stable rung in Debug, that runs the
 standard libraries' own tests of the entities with a counterpart: see
@@ -179,7 +183,7 @@ Before a push, [`tools/ci-local.sh`](tools/ci-local.sh) runs the GitHub Actions 
 `setup-toolchain.sh` installs, so a change is green here before it waits on CI's runners. The legs from cpp-ci's shared
 workflows run through cpp-ci's `tools/ci_local.py`, from the same pinned checkout, which reads them from this
 repository's workflow stubs, so a leg a stub adds or drops is added or dropped here too; this repository's own legs,
-layering, draft and site, run in `ci-local.sh` beside them:
+audit, draft and site, run in `ci-local.sh` beside them:
 
 - the suite on GCC 15, 16 and 17-SVN, and on clang 22, 23 and 24-SVN, each clang on its own rung's libstdc++;
 - the libc++ 22 leg, and the i686 leg, at `-m32` in Debug;
@@ -190,7 +194,7 @@ layering, draft and site, run in `ci-local.sh` beside them:
   the generated per-header units, each public header on its own, and the test sources;
 - the sanitizer ladder's legs on the stable rung: ASan and LSan, and UBSan, on GCC 15; ASan on clang 22 with libc++;
   UBSan and implicit conversions on clang 22;
-- the three consumption models, the format gate, actionlint and the layering check;
+- the three consumption models, the format gate, actionlint and the audit's checks;
 - the draft check, which no workflow runs: it fetches the working draft the headers cite from
   [cplusplus/draft](https://github.com/cplusplus/draft), at that draft's tag, and `tools/check-draft-wording.py` checks
   that each definition copied from it still reads as the cited paragraph does, token for token;
@@ -350,7 +354,7 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | `consumption / Consume` | the three CMake consumption models |
 | `coverage / gcovr` | 100% of lines and branches |
 | `gcc / all` | GCC 15, 16, 17-SVN |
-| `layering` | the headers' layering against [`tools/layering.toml`](tools/layering.toml): every public header a leaf over the shared `detail/` |
+| `audit` | the include comments, the qualified `ranges::`, and the headers' layering against [`tools/layering.toml`](tools/layering.toml): every public header a leaf over the shared `detail/` |
 | `mingw / all` | MinGW 15 and 16 |
 | `msvc / all` | cl on VS 2022, 2026 and 2026-Preview |
 | `msvc_analyze / all` | `/analyze` on the same three rungs |

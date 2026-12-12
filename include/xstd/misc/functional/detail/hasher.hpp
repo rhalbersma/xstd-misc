@@ -9,7 +9,7 @@
 #include <xstd/misc/detail/hash_algorithm.hpp>                // hash_algorithm
 #include <xstd/misc/detail/hash_algorithm_is_avalanching.hpp> // hash_algorithm_is_avalanching_v
 #include <xstd/misc/functional/detail/nothrow_hash.hpp>       // is_hash2_algorithm_v, is_nothrow_hash_v
-#include <xstd/misc/functional/detail/standard_keys.hpp>      // append_key, tag_invoke
+#include <xstd/misc/functional/detail/standard_keys.hpp>      // append_key
 #include <boost/hash2/get_integral_result.hpp>                // get_integral_result
 #include <cstddef>                                            // size_t
 #include <cstdint>                                            // uint32_t, uint64_t

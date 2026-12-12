@@ -25,7 +25,7 @@
 #include <cstdint>                                                 // int32_t, int64_t, uint32_t, uint64_t
 #include <filesystem>                                              // path
 #include <functional>                                              // equal_to, hash, not_equal_to
-#include <initializer_list>                                        // initializer_list
+#include <initializer_list>                                        // IWYU pragma: keep; initializer_list
 #include <limits>                                                  // numeric_limits
 #include <memory>                                                  // make_shared, make_unique, weak_ptr
 #include <optional>                                                // nullopt, optional
