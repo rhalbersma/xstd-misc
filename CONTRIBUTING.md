@@ -5,11 +5,14 @@
 When adding or changing a public utility:
 
 1. Add or update the relevant header under `include/xstd/`.
-2. Add or update matching tests under `test/src/`; CMake creates one test executable per `.cpp` file in that directory.
+2. Add or update matching tests under `test/src/`, at the header's path; CMake creates one test executable per `.cpp`
+   file in that directory. [Test suite requirements](#test-suite-requirements) has the layout.
 3. Build and test locally (see below).
 4. Update the feature table and examples in [README.md](README.md) when the public API changes. Each ```` ```cpp ```` block
    there is compiled as a test, so an example includes what it uses and declares what it names.
-5. Give a new header's reference page an `### Example` section before *See also*: a short program of typical use, at
+5. Give a new public entity its row in the relation table of [`doc/reference/index.md`](doc/reference/index.md), in the
+   working draft's order, and a new header its reference page under `doc/reference/`, listed in `mkdocs.yml`'s `nav`.
+6. Give a new header's reference page an `### Example` section before *See also*: a short program of typical use, at
    `examples/<group>/<header>.cpp`, and what it prints, at `<header>.out` beside it, which is written by running the
    example, never by hand. The page pulls both in with a `--8<--` line, so no code is copied into it. An entity with a
    counterpart on cppreference.com ports that page's example instead; see [License](#license).
@@ -18,10 +21,20 @@ When adding or changing a public utility:
 
 This repository enforces its quality bar through CI rather than through review discretion. A PR is mergeable once every required check below is green; none of these are aspirational:
 
-- **Every compiler/platform leg passes.** See the table in [README.md](README.md) for the current matrix (GCC, MinGW, s390x, Clang, Clang libc++, Android, Emscripten, Apple Clang, iOS, Clang-CL, MSVC). Every leg is required, including every `Development` leg (`17-SVN`, `24-SVN`, `2026-Preview`) and the `libc++` leg: xstd tracks the development channel deliberately and none of these are advisory. On a pull request each ladder builds only its floor and ceiling rungs, in Debug, while the single-purpose legs beside it run as they are; the weekly canary builds every rung and build type on `main`.
+- **Every compiler/platform leg passes.** See the table in [README.md](README.md) for the current matrix (GCC, MinGW, s390x, Clang, Clang libc++, Android, Emscripten, Apple Clang, iOS, Clang-CL, MSVC). Every leg a pull request runs is required, including every `Development` leg (`17-SVN`, `24-SVN`, `2026-Preview`), the `libc++` legs and the `Clang-CL` VS 2022 legs: xstd tracks the development channel deliberately and none of these are advisory. On a pull request each ladder builds only its floor and ceiling rungs, in Debug, while the single-purpose legs beside it run as they are; the weekly canary builds every rung and build type on `main`. [The CI matrix](#the-ci-matrix) says which legs run beyond the table, and which a pull request does not run.
 - **`clang-tidy` is clean.** The [Clang-Tidy workflow](.github/workflows/clang-tidy.yml) runs the checks in [`.clang-tidy`](.clang-tidy) with `WarningsAsErrors: '*'` over the public headers, so any finding fails the job outright - there is no "advisory, fix later" mode.
-- **Line and branch coverage stay at 100%, project-wide and for the PR's own diff.** [`codecov.yml`](.github/codecov.yml) sets both the `project` and `patch` Codecov status checks to a 100% target with zero tolerance, backed by the [Coverage workflow](.github/workflows/coverage.yml)'s own `gcovr --fail-under-line 100 --fail-under-branch 100` gate. New code needs a test that exercises every line and branch it adds; existing coverage may not regress. Excluded from this bar: `assert(...)` contract checks (their failure path is undefined behavior by design, not something a correct test can hit), compiler-synthesized `= default;` special members (gcov cannot attribute a hit counter to them regardless of how often they run), and the exception-unwinding branch gcc/gcov attaches to any call that could throw (`--exclude-throw-branches`/`--exclude-unreachable-branches`) - not a code path a test can meaningfully hit either.
-- **No new sanitizer failures.** The [sanitizers workflow](.github/workflows/sanitizers.yml) must stay green.
+- **MSVC's `/analyze` is clean.** The [MSVC-Analyze workflow](.github/workflows/msvc-analyze.yml) fills the same role on the MSVC side, on the three rungs the `msvc` ladder covers.
+- **Line and branch coverage stay at 100%, project-wide and for the PR's own diff.** [`codecov.yml`](.github/codecov.yml) sets both the `project` and `patch` Codecov status checks to a 100% target with zero tolerance, backed by the [Coverage workflow](.github/workflows/coverage.yml)'s own `gcovr --fail-under-line 100 --fail-under-branch 100` gate. New code needs a test that exercises every line and branch it adds; existing coverage may not regress.
+
+  Excluded from that bar, by the shared workflow: `assert(...)` contract checks, whose failure path is undefined behavior by design; compiler-synthesized `= default;` members, to which gcov cannot attribute a hit counter however often they run; the exception-unwinding branches gcov attaches to any call that could throw; and a line holding nothing but a closing brace, which carries no code of yours, only the unwind resume for a function with a local to destroy.
+
+  **Code that cannot be tested does not get an exemption; it gets commented out.** If you cannot reach a line from a test, comment it out and say why, so that whoever uncomments it has to write the test. Where a line is reachable but leaves no coverage data behind, as the death test's abort in `format/detail/throw_format_error.hpp` does, a `GCOVR_EXCL_START`/`GCOVR_EXCL_STOP` pair around it, or a `GCOVR_EXCL_LINE` on it, drops it from the denominator rather than counting it as reached, with a comment saying why. A `GCOVR_EXCL_LINE` marker has to sit on the line it excludes, above or below it does nothing, and `grep -rn GCOVR_EXCL include/` is the whole list of such concessions. Keep it short.
+
+  Keep an `assert` on a line of its own, as the library does. The workflow drops assert branches by matching the start of a line, so an assert sharing a line with real code keeps a branch no test can take.
+
+  Write a conditional across lines rather than packing it onto one. gcov counts per line, so a single-line `if`/`else` can only read as wholly covered or wholly uncovered, and a half-tested one reads as covered.
+- **No sanitizer failures.** The [Sanitizers workflow](.github/workflows/sanitizers.yml) runs ASan+LSan, UBSan and the implicit-conversion sanitizer, against both libstdc++ and libc++. Leak detection is on.
+- **The standard libraries' own tests pass.** The `std_test_suites` legs of the [GCC](.github/workflows/gcc.yml) and [Clang libc++](.github/workflows/clang-libc++.yml) workflows run libc++'s, libstdc++'s and the MSVC STL's tests of `to_underlying` and the hashes against xstd's - see [Standard library test suites](#standard-library-test-suites) below.
 - **The public headers stay self-sufficient.** Each header is compiled as its own translation unit (see `test/CMakeLists.txt`); don't rely on include order from another header.
 - **A public header's compile cost does not grow unremarked.** The [Compile budget workflow](.github/workflows/compile-budget.yml) compiles each public header on its own under Clang, on a pull request that changes `include/`, and compares it with the base: it fails when a header's preprocessed lines, class template instantiations or function template instantiations grow by more than 5%, and reports the frontend's time beside them without gating on it. It is not a required check: growth the change earns is said so in the pull request, and the table in the job's summary shows which header grew and by how much.
 - **The README's examples compile.** `test/CMakeLists.txt` writes each ```` ```cpp ```` block of [README.md](README.md) to a translation unit of its own, `readme.example<n>`, built with the tests' warnings on every leg.
@@ -31,7 +44,7 @@ This repository enforces its quality bar through CI rather than through review d
 - **Every name an include's comment lists is used.** The [Audit workflow](.github/workflows/audit.yml) runs `python3 tools/include_comments.py`, which fails on a name in an include's trailing comment that the file's code does not use, over `include/`, `test/` and `examples/`. `misc-include-cleaner` checks the include itself, and only over the public headers. An `IWYU pragma: export` or `IWYU pragma: keep` line lists what the include provides rather than what the file spells, and is exempt.
 - **Every `ranges::` says whose ranges it means.** The same job runs `python3 tools/qualified_ranges.py`, which fails on a `ranges::` in the code of those trees that is not written `std::ranges::`, `xstd::ranges::` or `::ranges::` (range-v3). Inside `namespace xstd`, an unqualified `ranges::` finds a sibling library's `xstd::ranges` before either of the others.
 - **The headers are layered.** The same job runs [rhalbersma/cpp-ci](https://github.com/rhalbersma/cpp-ci)'s layering action over [`tools/layering.toml`](tools/layering.toml), which names each folder's kind. It fails if the shared `include/xstd/misc/detail/` includes a public xstd-misc header, if two folders under `include/xstd/misc/` include each other's headers, directly or through others, if any header but an umbrella includes a public header, or if a folder's own `detail/` header is included from another folder, and on a folder the configuration does not classify.
-- **`clang-format` is clean.** The [Clang-Format workflow](.github/workflows/clang-format.yml) runs `clang-format --dry-run --Werror` over every header, test source and example against [`.clang-format`](.clang-format), so any diff fails the job. Run `clang-format -i` on changed files before pushing.
+- **`clang-format` is clean.** The [Clang-Format workflow](.github/workflows/clang-format.yml) runs `clang-format --dry-run --Werror` over every header, test source and example against [`.clang-format`](.clang-format), so any diff fails the job. Run `clang-format -i` on changed files before pushing, with **version 22 or newer**: before 22, clang-format reads `{ a * b }` in a requires-expression as a pointer declaration. The style file is the one xstd-ints, xstd-misc and xstd-bits share, byte for byte. The repository-wide reformats are listed in [`.git-blame-ignore-revs`](.git-blame-ignore-revs); `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes a local `git blame` skip them, which GitHub's blame view does unasked.
 - **Workflow files pass `actionlint`.** The [Actionlint workflow](.github/workflows/actionlint.yml) validates GitHub Actions syntax and expressions.
 - **The documented consumption methods work.** The [Consumption workflow](.github/workflows/consumption.yml) builds a consumer using `find_package`, `add_subdirectory`, and `FetchContent`.
 - **CodeQL analysis is clean.** The [CodeQL workflow](.github/workflows/codeql.yml) runs the C/C++ `security-extended` query suite.
@@ -40,14 +53,13 @@ Match the surrounding code's style by eye where `.clang-format` doesn't have an 
 
 ## The CI matrix
 
-The matrix follows the channel model used by
-[apt.llvm.org](https://apt.llvm.org/): **stable** is the established release,
-**qualification** the newest release still being qualified, and **development**
-the current development branch. These are tested across the three main compiler
-families, the three main standard libraries and the three main desktop platforms,
-with MinGW, Apple Clang and Clang-CL filling out the remaining combinations.
-Development jobs are required where a usable development compiler exists; the
-[README](README.md#continuous-integration) records the versions currently assigned to each channel.
+The matrix follows the channel model used by [apt.llvm.org](https://apt.llvm.org/): **stable** is the established
+release, **qualification** the newest release still being qualified, and **development** the current development
+branch. These are tested across the three main compiler families, the three main standard libraries and the three
+main desktop platforms, with MinGW, Apple Clang and Clang-CL filling out the remaining combinations. The
+[README](README.md#continuous-integration) records the versions assigned to each channel.
+
+`Apple Clang` has no `Development` entry because Apple doesn't publish Apple Clang dev snapshots the way LLVM does; that row tests the latest stable Xcode release from each of the two supported series. `MinGW` has none either: WinLibs publishes no GCC trunk build between stable branches, and the shared workflow drops that rung with a notice rather than failing, so the row names the two that actually run.
 
 The `s390x` row is the one big-endian leg: GCC 15's s390x cross compiler, in Debug, with the
 tests run under QEMU's user-mode emulator. Emulation is several times slower than native, yet
@@ -68,7 +80,7 @@ bits and 64-bit members keep their 8-byte alignment under MSVC's own ABI.
 
 The GCC and Clang with libc++ workflows each add a `std_test_suites` leg, on the stable rung in Debug, that runs the
 standard libraries' own tests of the entities with a counterpart: see
-[Running the standard libraries' test suites](#running-the-standard-libraries-test-suites).
+[Standard library test suites](#standard-library-test-suites).
 
 ## Test suite requirements
 
@@ -84,8 +96,16 @@ The library itself needs no dependency. Its opt-in hashing headers need the head
 | [Boost.Unordered](https://www.boost.org/doc/libs/latest/libs/unordered/) | the tests running `xstd::hasher` in an open-addressing container | Found quietly: without it those tests compile to a placeholder, so CI installs it through the [`vcpkg.json`](vcpkg.json) `test` feature |
 | [gcovr](https://gcovr.com/) | reproducing the coverage gate | `setup-toolchain.sh` installs the coverage job's version, hash-pinned in cpp-ci's `install-gcovr` action |
 | `clang-tidy` and `run-clang-tidy` | reproducing the clang-tidy gate | Only for the workflow below |
-| `clang-format` | the formatting gate | Run `clang-format -i` on changed files before pushing |
+| `clang-format` 22+ | the formatting gate | Run `clang-format -i` on changed files before pushing; older versions read `{ a * b }` in a requires-expression as a pointer declaration |
 | [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) | building the documentation site | Hash-pinned in [`tools/mkdocs-requirements.txt`](tools/mkdocs-requirements.txt); `ci-local.sh`'s site leg installs it into a virtual environment of its own |
+
+### Layout and naming
+
+The test tree mirrors the header tree, and `test/CMakeLists.txt` fails configuration if it ever stops doing so: `include/xstd/misc/functional/digest.hpp` is answered by `test/src/misc/functional/digest.cpp`. The rule runs one way: every public header needs a source, `detail/` excepted, being machinery rather than interface, exercised through the public header that includes it. It does not forbid a source that answers no header.
+
+**Suites nest directory-wise.** One `BOOST_AUTO_TEST_SUITE` per path component under `test/src/`, the file stem included, each component PascalCased. That makes the suite path the CTest target id, so a failing target says where to look: `test/src/misc/functional/digest.cpp` is the target `misc.functional.digest`, in the suites `Misc` / `Functional` / `Digest`.
+
+**Cases are declarative.** A case name is a sentence about what holds, with the thing under test as the implied subject: `TheDefaultAlgorithmIsXxh3_128InLittleEndianBytes`, `SeedsAreExplicit`, `ADigestIsNotAHashAlgorithm`. A name that only says which members were exercised (`Observers`, `Operators`, `Constructors`) names where the test looked rather than what it claims, and reads as nothing at all in a failure log. A conformance check may be the predicate itself, since that already is the claim: `IsRegular`, `IsTrivial`.
 
 ## Getting a toolchain
 
@@ -140,6 +160,14 @@ The field is configured on the environment, not in this repository, and one envi
 opens — so each of them needs this script at this path.
 
 ## Building and testing locally
+
+Two paths, and which one you want depends on whether you are developing xstd-misc or only checking that it configures,
+installs and consumes. The library is header-only, so without the tests there is nothing to find and nothing to compile:
+
+```sh
+cmake --preset no-tests
+cmake --build --preset no-tests
+```
 
 The full suite needs Boost.Test, from the table above, and a compiler from the ladders. Name it: on Ubuntu 24.04 the
 default `c++` is GCC 13, which rejects `-std=c++2c`. With what `setup-toolchain.sh` installs, no vcpkg is needed:
@@ -220,33 +248,45 @@ tools/ci-local.sh --list                         # every leg, in the order a ful
 
 MinGW, Android, Emscripten, Apple Clang, iOS, clang-cl and MSVC have no Linux equivalent, and the libc++ and sanitizer
 legs of the rungs above the stable one stay CI's; `--list` names the legs a full run takes. CodeQL is CI's alone. The
-coverage and clang-tidy commands are also given on their own in the sections below.
+coverage and clang-tidy gates are also given on their own below.
 
-### Deleting clauses
-
-Full coverage says a line ran, not that a test would fail if it were wrong, and a concept or a requires-clause
-emits no code for a mutation tester such as [Mull](https://github.com/mull-project/mull) to change. [`tools/delete-clauses.py`](tools/delete-clauses.py)
-makes those mutants itself:
-
-- for every concept and requires-clause in a header, it deletes, one at a time, each operand of an `and`
-  or an `or`, each `not`, and each requirement of a requires-expression;
-- it then compiles every test source, without running it, on GCC 15 and on clang 22 with libc++.
-
-A mutant that some test no longer compiles under is killed. One the header itself rejects is reported as invalid.
-One that every compiler accepts survives, and is answered by a test with an existing type or accepted in
-[`tools/delete-clauses-survivors.toml`](tools/delete-clauses-survivors.toml), with the reason no existing type from the
-standard library, Boost, Abseil or the xstd libraries fails that clause alone. The run fails on a survivor the file
-does not accept, and on an accepted one that a test now kills, so the file stays the list of clauses the definition
-alone states. It takes about twenty minutes on four cores. The [Mutation workflow](.github/workflows/mutation.yml)
-runs it on Wednesdays and by hand, and a scheduled run that fails opens an issue titled "The weekly mutation check
-failed", or comments on the open one.
+### Reproducing the coverage gate
 
 ```sh
-tools/delete-clauses.py                                           # every header
-tools/delete-clauses.py include/xstd/misc/detail/proxy_reference.hpp
+tools/ci-local.sh coverage
 ```
 
-### Running the standard libraries' test suites
+The leg builds and runs the suite on GCC 15 at `-O0` with `--coverage`, then runs cpp-ci's own gate,
+`.github/actions/gcovr/gcovr.sh`, checked out at the commit the workflows pin. The exclusion patterns and bars are
+therefore the Coverage workflow's, not a copy of them.
+
+### Reproducing the clang-tidy gate
+
+`tools/ci-local.sh clang-tidy-22` runs the clang-tidy job's passes on the stable rung. By hand, over the generated
+per-header units:
+
+```sh
+cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+run-clang-tidy -quiet -p build "$PWD/build/test/header_self_sufficiency/.*"
+```
+
+### Building the documentation
+
+[`mkdocs.yml`](mkdocs.yml) serves the README as the site's index and the pages under `doc/` beside it, and
+[`tools/mkdocs_hooks.py`](tools/mkdocs_hooks.py) points each relative link, written for GitHub, at the page the site
+serves for it, or at its file on GitHub. The hook also fails the build on a citation left unlinked in prose: a section
+of the working draft, such as `[utility.underlying]/1`, links to it at [eel.is/c++draft](https://eel.is/c++draft/), a
+WG21 paper to its [cplusplus/papers](https://github.com/cplusplus/papers) issue (`wg21.link/P1682/github` finds it),
+and a paper without one, or an N-numbered document, to `wg21.link`. A Boost library links to its documentation under
+`boost.org/doc/libs/latest/`. The hook warns, which `--strict` makes a failure, on a list item, or a block continuing
+one, indented one to three spaces, which the site would render outside the list it belongs to. To preview the site as it is edited:
+
+```sh
+python3 -m venv build/mkdocs && build/mkdocs/bin/pip install --require-hashes -r tools/mkdocs-requirements.txt
+build/mkdocs/bin/mkdocs serve --strict
+```
+
+## Standard library test suites
 
 libc++, libstdc++ and the MSVC STL each test their `to_underlying` and their hashes against the same paragraphs this
 library's tests are written to. With `-DXSTD_MISC_STD_TEST_SUITES=ON`, [`test/std-test-suite/`](test/std-test-suite/)
@@ -292,36 +332,28 @@ cmake --build build/suites --target std-test-suite-libcxx std-test-suite-libstdc
 ctest --test-dir build/suites -L std-test-suite
 ```
 
-### Reproducing the coverage gate
+## Mutation tests
+
+Full coverage says a line ran, not that a test would fail if it were wrong, and a concept or a requires-clause
+emits no code for a mutation tester such as [Mull](https://github.com/mull-project/mull) to change. [`tools/delete-clauses.py`](tools/delete-clauses.py)
+makes those mutants itself:
+
+- for every concept and requires-clause in a header, it deletes, one at a time, each operand of an `and`
+  or an `or`, each `not`, and each requirement of a requires-expression;
+- it then compiles every test source, without running it, on GCC 15 and on clang 22 with libc++.
+
+A mutant that some test no longer compiles under is killed. One the header itself rejects is reported as invalid.
+One that every compiler accepts survives, and is answered by a test with an existing type or accepted in
+[`tools/delete-clauses-survivors.toml`](tools/delete-clauses-survivors.toml), with the reason no existing type from the
+standard library, Boost, Abseil or the xstd libraries fails that clause alone. The run fails on a survivor the file
+does not accept, and on an accepted one that a test now kills, so the file stays the list of clauses the definition
+alone states. It takes about twenty minutes on four cores. The [Mutation workflow](.github/workflows/mutation.yml)
+runs it on Wednesdays and by hand, and a scheduled run that fails opens an issue titled "The weekly mutation check
+failed", or comments on the open one.
 
 ```sh
-tools/ci-local.sh coverage
-```
-
-The leg builds and runs the suite on GCC 15 at `-O0` with `--coverage`, then runs cpp-ci's own gate,
-`.github/actions/gcovr/gcovr.sh`, checked out at the commit the workflows pin. The exclusion patterns and bars are
-therefore the Coverage workflow's, not a copy of them.
-
-### Reproducing the clang-tidy gate
-
-```sh
-cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-run-clang-tidy -quiet -p build "$PWD/build/test/header_self_sufficiency/.*"
-```
-
-### Building the documentation
-
-[`mkdocs.yml`](mkdocs.yml) serves the README as the site's index and the pages under `doc/` beside it, and
-[`tools/mkdocs_hooks.py`](tools/mkdocs_hooks.py) points each relative link, written for GitHub, at the page the site
-serves for it, or at its file on GitHub. The hook also fails the build on a citation left unlinked in prose: a section
-of the working draft, such as `[utility.underlying]/1`, links to it at [eel.is/c++draft](https://eel.is/c++draft/), a
-WG21 paper to its [cplusplus/papers](https://github.com/cplusplus/papers) issue (`wg21.link/P1682/github` finds it),
-and a paper without one, or an N-numbered document, to `wg21.link`. A Boost library links to its documentation under
-`boost.org/doc/libs/latest/`. To preview the site as it is edited:
-
-```sh
-python3 -m venv build/mkdocs && build/mkdocs/bin/pip install --require-hashes -r tools/mkdocs-requirements.txt
-build/mkdocs/bin/mkdocs serve --strict
+tools/delete-clauses.py                                           # every header
+tools/delete-clauses.py include/xstd/misc/detail/proxy_reference.hpp
 ```
 
 ## Standards-paper tracking
@@ -344,7 +376,9 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | Check | Covers |
 | :--- | :--- |
 | `actionlint / actionlint` | workflow syntax |
+| `android / all` | NDK r30 at API 35, 36 and 37 |
 | `apple_clang / all` | Xcode 16.4 and 26.6, Debug and Release |
+| `audit` | the include comments, the qualified `ranges::`, and the headers' layering against [`tools/layering.toml`](tools/layering.toml): every public header a leaf over the shared `detail/` |
 | `clang / all` | Clang 22, 23, 24-SVN with libstdc++ |
 | `clang_cl / all` | clang-cl on VS 2022, 2026, 2026-Preview |
 | `clang_format / clang-format` | `clang-format --dry-run --Werror` against [`.clang-format`](.clang-format) |
@@ -354,12 +388,17 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | `consumption / Consume` | the three CMake consumption models |
 | `coverage / gcovr` | 100% of lines and branches |
 | `gcc / all` | GCC 15, 16, 17-SVN |
-| `audit` | the include comments, the qualified `ranges::`, and the headers' layering against [`tools/layering.toml`](tools/layering.toml): every public header a leaf over the shared `detail/` |
+| `ios / all` | the iOS Simulator at iOS 18, 26 and 27 |
 | `mingw / all` | MinGW 15 and 16 |
 | `msvc / all` | cl on VS 2022, 2026 and 2026-Preview |
 | `msvc_analyze / all` | `/analyze` on the same three rungs |
+| `s390x / all` | GCC 15's s390x cross compiler under QEMU |
 | `sanitizers / all` | all fifteen sanitizer legs |
 | `site` | `mkdocs build --strict`: every page and anchor a link names exists |
+| `wasm32 / all` | Emscripten 6.0.12 under node |
+
+Each ladder ends in an `all` job that is red unless every one of its legs succeeded, and that gate is what
+branch protection requires: a leg name changes whenever a rung moves, the gate name does not.
 
 Codecov posts two more, `codecov/project` and `codecov/patch`, which carry the same 100% bar for the whole
 tree and for the diff.
@@ -389,9 +428,6 @@ to the step summary, beside the commit of cpp-ci each repository calls:
 It never fails. A difference a library's dependencies require gets its reason in a one-line comment in the file,
 and any other difference is removed.
 
-Each ladder ends in an `all` job that is red unless every one of its legs succeeded, and that gate is what
-branch protection requires: a leg name changes whenever a rung moves, the gate name does not.
-
 The gate is this repository's own job, carrying the required name, beside the shared ladder it waits for. On a
 pull request, [`changes.yml`](.github/workflows/changes.yml) first compares the diff with the paths no ladder
 builds: prose, `doc/`, `tools/`, the site's configuration, and the workflows that are not ladders. The README
@@ -400,9 +436,11 @@ example under `examples/`, or the output beside it, is code, and the reference p
 pulls the example in, and holds no code of its own.
 When every changed file is one of those, the ladder is skipped and its gate
 passes; any other file, a new directory included, runs the ladder in full and the gate passes only if every leg
-did. A manual run and the canary always build. The names under branch protection do not change. This table is
-[xstd-bits](https://github.com/rhalbersma/xstd-bits/blob/main/CONTRIBUTING.md)' as well, less the C++26 legs
-it alone carries, the three repositories holding one bar between them.
+did. A manual run and the canary always build. The names under branch protection do not change.
+
+## Releases
+
+A release is a tag `vX.Y.Z` matching `project(VERSION)`. Before the tag, [CHANGELOG.md](CHANGELOG.md) has the release's entry, written from the pull requests merged since the previous tag and grouped by what a user meets, with its date in place of "unreleased". Consumers fetch a release by its tag, through CMake's FetchContent or a commit pin; the library goes to no package registry.
 
 ## License
 

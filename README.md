@@ -80,18 +80,51 @@ CheckOptions:
 
 ## Requirements
 
-
 - A conforming [C++20](https://wg21.link/N4861) compiler
 - CMake 3.30 or later when using the supplied CMake project
 - [Boost.Hash2](https://www.boost.org/doc/libs/latest/libs/hash2/) 1.89 or later, the first with `xxh3_128`, header-only,
-  which the `xstd::misc` target links and its installed package finds
+  only where an opt-in hashing header is included, and a `Boost::hash2` the consumer links itself
 
-CI covers the toolchains in the table below, and no older ones.
+CI covers the toolchains in the table below, and no older ones. The test suite has dependencies of its own, which
+[CONTRIBUTING.md](CONTRIBUTING.md#test-suite-requirements) lists; none of them is needed to use the library.
 
 ## Installation
 
+The library is header-only and its CMake target carries everything a consumer needs: the include directories and
+`cxx_std_20`. Link `xstd::misc` and you are done: there is no `target_include_directories` or `CMAKE_CXX_STANDARD` to
+set on your side.
 
-The usual approach is CMake's `FetchContent`:
+All three methods below are built by the [Consumption workflow](.github/workflows/consumption.yml), on every pull
+request, so what is written here is what is tested.
+
+### `find_package`, against an installed copy
+
+```cmake
+find_package(xstd-misc 0.2.0 CONFIG REQUIRED)
+target_link_libraries(my_target PRIVATE xstd::misc)
+```
+
+Installing needs no test dependencies:
+
+```sh
+cmake --preset no-tests   # or: cmake -S . -B build/no-tests -DBUILD_TESTING=OFF
+cmake --install build/no-tests --prefix /where/you/want/it
+```
+
+The version file is written `SameMinorVersion`, so `find_package(xstd-misc 0.2.0)` accepts 0.2.x and rejects 0.3.0.
+
+### `add_subdirectory`, against a vendored copy
+
+```cmake
+add_subdirectory(external/xstd-misc)
+target_link_libraries(my_target PRIVATE xstd::misc)
+```
+
+`xstd::misc` is an alias of the real target, so it spells the same thing here as under `find_package`. The tests are
+guarded by `PROJECT_IS_TOP_LEVEL` and do not configure when the library is a subdirectory, whatever your
+`BUILD_TESTING` is set to, so such a consumer never needs Boost.Test.
+
+### `FetchContent`, against the repository
 
 ```cmake
 include(FetchContent)
@@ -105,30 +138,27 @@ FetchContent_MakeAvailable(xstd-misc)
 target_link_libraries(my_target PRIVATE xstd::misc)
 ```
 
-`find_package(xstd-misc CONFIG REQUIRED)` and `add_subdirectory(external/xstd-misc)` provide
-the same `xstd::misc` target, which brings no dependency. The headers that use Boost.Hash2, everything under
-`functional/` and `format/`, and `concepts/hash_algorithm.hpp`, are opt-in: `<xstd/misc.hpp>` leaves them out, and
-`<xstd/misc/concepts.hpp>` leaves out `hash_algorithm`. A consumer who includes one links Boost.Hash2 1.89+ too, as
-vcpkg's `boost-hash2` port or Boost installs it:
+### Boost.Hash2, for the opt-in headers
+
+The target brings no dependency. The headers that use Boost.Hash2, everything under `functional/` and `format/`, and
+`concepts/hash_algorithm.hpp`, are opt-in: `<xstd/misc.hpp>` leaves them out, and `<xstd/misc/concepts.hpp>` leaves
+out `hash_algorithm`. A consumer who includes one links Boost.Hash2 1.89+ too, as vcpkg's `boost-hash2` port or Boost
+installs it:
 
 ```cmake
 find_package(boost_hash2 1.89 CONFIG REQUIRED)
 target_link_libraries(my_target PRIVATE xstd::misc Boost::hash2)
 ```
 
-To build and install the headers alone, without the test suite and its [Boost.Test](https://www.boost.org/doc/libs/latest/libs/test/)
-dependency, configure with tests off:
+### The vcpkg manifest
 
-```sh
-cmake --preset no-tests   # or: cmake -S . -B build -DBUILD_TESTING=OFF
-cmake --install build/no-tests --prefix /usr/local
-```
-
-Tests are built only when xstd-misc is the top-level project, so a `FetchContent` or
-`add_subdirectory` consumer never needs Boost.Test.
+[`vcpkg.json`](vcpkg.json) is this repository's own manifest, not a published port: it is what the `VCPKG_ROOT`-based
+presets install from when you build **this** library. Its `test` feature, Boost.Hash2, Boost.Test and Boost.Unordered,
+is a default feature because building the repository normally means building its tests. The `no-tests-vcpkg` preset
+turns that off with `VCPKG_MANIFEST_NO_DEFAULT_FEATURES`, so a packaging or install build pays for nothing it does not
+ask for. Consuming the library by any of the three methods above does not read this manifest at all.
 
 ## Continuous Integration
-
 
 We continuously test the stable, qualification, and development branches of the
 major [C++20](https://wg21.link/N4861) toolchains (compilers and standard
@@ -160,18 +190,16 @@ clause of each constraint to check that a test notices, and builds the documenta
 [![Clang-Tidy](https://github.com/rhalbersma/xstd-misc/actions/workflows/clang-tidy.yml/badge.svg)](https://github.com/rhalbersma/xstd-misc/actions/workflows/clang-tidy.yml)
 [![MSVC-Analyze](https://github.com/rhalbersma/xstd-misc/actions/workflows/msvc-analyze.yml/badge.svg)](https://github.com/rhalbersma/xstd-misc/actions/workflows/msvc-analyze.yml)
 [![CodeQL](https://github.com/rhalbersma/xstd-misc/actions/workflows/codeql.yml/badge.svg)](https://github.com/rhalbersma/xstd-misc/actions/workflows/codeql.yml)
-[![Mutation](https://github.com/rhalbersma/xstd-misc/actions/workflows/mutation.yml/badge.svg)](CONTRIBUTING.md#deleting-clauses)
+[![Mutation](https://github.com/rhalbersma/xstd-misc/actions/workflows/mutation.yml/badge.svg)](CONTRIBUTING.md#mutation-tests)
 [![Documentation](https://github.com/rhalbersma/xstd-misc/actions/workflows/pages.yml/badge.svg)](https://rhalbersma.github.io/xstd-misc/)
 
 ## Acknowledgements
-
 
 We acknowledge Walter E. Brown for discussing the idea for `std::to_underlying`
 and JeanHeyd Meneide for drafting it into an actual proposal and shepherding
 [P1682](https://github.com/cplusplus/papers/issues/460) through the C++ standardization process.
 
 ## License
-
 
 <pre>
          Copyright Rein Halbersma 2014-2026.
