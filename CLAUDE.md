@@ -48,6 +48,8 @@ you. A file that already deviates is a file to fix, not the convention speaking.
 file publishes a surface rather than naming what it needs, and its order is the one a reader
 should meet it in: a macro before what expands it, a type before the functions returning it, and
 whatever grouping the comments mark. Alphabetizing that throws away the argument it was making.
+Where no such dependency orders a run of peers, they are alphabetical: the sequence a paper or a
+proposal lists them in is not an argument the header makes.
 
 A trailing `//` names what each include is for, and that comment, an `IWYU pragma` and a `NOLINT`
 belong to the line rather than to the position: move the whole line or none of it. Reordering
@@ -85,6 +87,20 @@ for_each_block(n, len, [&](std::size_t pos, block_type mask) -> void { block_at(
 }
 ```
 
+## Template declarations
+
+A template declaration is followed by a blank line before whatever comes next, as a definition is. The
+`template<...>` head and the declaration it introduces read as one unit, and the next declaration starts another:
+
+```cpp
+template<class H>
+class hmac;
+
+} // namespace boost::hash2
+```
+
+`.clang-format` cannot insert this line, so it is yours to keep.
+
 ## What the language already says
 
 Do not write out what a declaration already has.
@@ -114,6 +130,44 @@ A **lambda** is implicitly `constexpr` when it is eligible, so that is not writt
 not implicitly `noexcept`: `static_assert(!noexcept(plain(1)))` holds for a lambda with nothing
 written on it. Write `noexcept` on a lambda where it is wanted, and keep it where it is already
 there.
+
+## Loops
+
+A counted loop tests with `<`, never `!=`: an index that overshoots its bound stops rather than runs on. Where
+it costs nothing, it is not written as a counter at all.
+
+**Ascending by one** is a range over `iota`, and a closed bound is written as the half-open one it is:
+
+```cpp
+for (auto const i : std::views::iota(std::size_t{0}, n)) { /* ... */ }
+for (auto const i : std::views::iota(lo, hi + 1)) { /* ... */ }
+```
+
+A loop that only repeats marks its unread counter `[[maybe_unused]]`, as `-Wunused-variable` asks.
+
+**Strided** stays a raw loop. `views::stride` must never step past the end, so each increment computes
+`min(stride, end - current)`, which GCC keeps in the loop and Clang keeps as two `cmov`s that stop it unrolling:
+
+```cpp
+for (auto k = std::size_t{0}; k < n; k += digits) { /* ... */ }
+```
+
+**Descending**, over a `std::size_t` `N`, `lo` and `hi`, runs from `hi - 1` down to `lo` over `N = hi - lo` indices,
+and lets unsigned wraparound end it: one step below `lo`, `i - lo` wraps to the maximum and the `<` test fails. It
+needs `lo <= hi`, and with `lo == 0` it is the plain countdown. It runs zero times when `N == 0`.
+
+```cpp
+for (auto i = N - 1; i < N; --i) { /* ... */ }
+for (auto i = hi - 1, N = hi - lo; i - lo < N; --i) { /* ... */ }
+```
+
+`views::reverse` over `iota` compiles to the same loop at `-O2`, but to 2.5–3.7× the code at `-O0` and in constant
+evaluation, so it is not used. The wraparound is defined behaviour; only Clang's opt-in `-fsanitize=integer`
+reports it. MSVC's `/analyze` does report it as C6293 in code outside a template, and CI fails on that: there,
+walk backward with an algorithm such as `std::ranges::copy_backward` rather than suppress the warning.
+
+Iterator loops (`first != last`) and searches that stop at a sentinel such as `npos` are not counted loops, and
+compare as their types allow. A loop whose test carries a second condition stays raw.
 
 ## `detail` is exposition-only
 
@@ -204,8 +258,9 @@ entity or family. Its rules are the same across the xstd libraries, so that a re
 
 ## Checking your work
 
-Break things here, not on CI's runners, where a push waits hours for its first result. Two scripts make that
-possible, and the work relies on them rather than on whatever happens to be installed:
+Fail early, fail fast: break things here, not on CI's runners, where a push waits hours for its first result. The
+closer a change gets to a push and a pull request, the more of CI it has already passed locally. Two scripts make
+that possible, and the work relies on them rather than on whatever happens to be installed:
 
 - [`tools/setup-toolchain.sh`](tools/setup-toolchain.sh) installs what CI builds with, through cpp-ci's own setup
   script at the commit the workflows pin: every rung of [README.md](README.md)'s matrix, clang-tidy for each of the
@@ -214,8 +269,18 @@ possible, and the work relies on them rather than on whatever happens to be inst
   `.claude/hooks/session-start.sh` has already run it.
 - [`tools/ci-local.sh`](tools/ci-local.sh) runs the CI jobs' Linux legs on that toolchain, cheapest first. cpp-ci's
   `ci_local.py` derives the shared workflows' legs from the stubs, so a leg a stub gains is a leg the script gains;
-  the legs this repository defines run beside them. Run `--quick` while iterating, and every leg before a push. Push
-  only what it reports green: CI is there to confirm, not to discover.
+  the legs this repository defines run beside them.
+
+Each step toward GitHub runs more:
+
+| Step | Run | Takes |
+| :-- | :-- | :-- |
+| While editing | the tests the change touches, on one compiler | seconds |
+| Before a commit | `tools/ci-local.sh --quick`: actionlint, format, audit, GCC 15, clang 22, clang-tidy 22 | minutes |
+| Before a push or a pull request | `tools/ci-local.sh`: every leg | far longer |
+| On the pull request | CI: all of it, on every platform | CI's queue |
+
+Push only what the full run reports green: CI is there to confirm, not to discover.
 
 Run every job that takes more than a moment in the background: the setup script, a `ci-local.sh` run, a build, a
 test suite, clang-tidy. A leg takes minutes and a full run far longer, and a conversation waiting on one in the
@@ -225,8 +290,8 @@ when it reports back.
 Never build with whatever `g++` or `clang++` happen to resolve to. Ubuntu 24.04 ships GCC 13, which rejects
 `-std=c++2c` outright, so the default compiler cannot build this library at all, and a check that quietly falls
 back to a cut-down reproduction proves less than it appears to. What `ci-local.sh` cannot cover, MSVC, clang-cl,
-MinGW, Apple Clang, Emscripten, Android, iOS, CodeQL and the libc++ and sanitizer legs of the two newer rungs, is CI's
-alone; say so rather than claim it was checked.
+MinGW, Apple Clang, Emscripten, s390x, Android, iOS, CodeQL and the libc++ and sanitizer legs of the two newer rungs,
+is CI's alone; say so rather than claim it was checked.
 
 A comment or formatting change is not exempt, because two gates read lines rather than syntax. `NOLINT` and
 `GCOVR_EXCL_LINE` suppress the line they sit on, so a formatter that splits that line leaves the marker behind on
