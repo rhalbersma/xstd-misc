@@ -4,25 +4,25 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-# Brings a fresh Ubuntu machine, such as a Claude Code cloud container, as close to the GitHub Actions ladders as it
-# gets, through cpp-ci's tools/setup-toolchain.sh at the commit this repository's workflows pin. That script installs
-# every rung of the README's matrix from cpp-ci's toolchain table, with clang-tidy for each clang, libc++, GCC's
-# 32-bit multilib, gcovr, actionlint and vcpkg; this one adds what is this repository's own:
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
 #
-#   the unversioned clang-format and the CMake the workflows pin, each from PyPI by hash;
-#   Boost 1.92's Hash2, Test and Unordered, the ones vcpkg.json asks for, built from Boost's release tarball into
-#   /usr/local, which tools/ci-local.sh builds against.
-#
-#   tools/setup-toolchain.sh
-#
-# It is idempotent: a second run installs nothing and finishes in seconds.
+# Brings a fresh Ubuntu machine, such as a Claude Code cloud container, as close to the GitHub Actions runners as it
+# gets, through cpp-ci's tools/setup-toolchain.sh at the pinned commit: every rung of the toolchain table with
+# clang-tidy, libc++, GCC's 32-bit multilib, gcovr, actionlint and vcpkg, then this repository's hash-pinned
+# requirements and Boost's hash2, test, unordered from the release tarball into /usr/local, which tools/ci-local.sh
+# builds against. --stable installs the stable rung alone, without Boost, for a CI job that builds there. It is
+# idempotent.
 
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-[ "$#" -eq 0 ] || { echo "usage: $0" >&2; exit 2; }
+case "${1:-}" in
+        "") boost=(--boost hash2,test,unordered) ;;
+        --stable) boost=() ;;
+        *) echo "usage: $0 [--stable]" >&2; exit 2 ;;
+esac
 cpp_ci="$("${root}/tools/cpp-ci.sh")"
-exec "${cpp_ci}/tools/setup-toolchain.sh" \
+exec "${cpp_ci}/tools/setup-toolchain.sh" "$@" \
         --requirements "${root}/tools/clang-format-requirements.txt" \
         --requirements "${root}/tools/cmake-requirements.txt" \
-        --boost hash2,test,unordered
+        "${boost[@]}"

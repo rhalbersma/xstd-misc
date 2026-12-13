@@ -146,3 +146,18 @@ draft:
 
 [own.drift]
 [own.mutation]
+
+[setup]
+requirements = ["tools/clang-format-requirements.txt", "tools/cmake-requirements.txt"]
+boost = "hash2,test,unordered"
+
+# The working draft at the tag the headers cite, from the draft's own repository, then the check of their wording.
+[local.draft]
+what = "the wording the headers copy, against the working draft at the tag they cite"
+run = '''
+docno="$(python3 -I tools/check-draft-wording.py --docno)"
+[ -d "$OUT/.git" ] || { git init -q "$OUT" && git -C "$OUT" remote add origin https://github.com/cplusplus/draft.git; }
+git -C "$OUT" fetch -q --depth 1 origin tag "$docno"
+git -C "$OUT" checkout -q "$docno"
+python3 -I tools/check-draft-wording.py "$OUT"
+'''
