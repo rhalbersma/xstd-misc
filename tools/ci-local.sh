@@ -39,11 +39,16 @@ ci_local=(python3 -I "${cpp_ci}/tools/ci_local.py" --caller "${root}" --out "${o
 readonly own_checks=(audit draft site)
 readonly quick_legs=(actionlint format audit gcc-15 clang-22 clang-tidy-22)
 
-# The Audit workflow's checks: the include comments, the qualified ranges::, and cpp-ci's layering check from the
-# pinned checkout over the folder kinds tools/layering.toml names.
+# The Audit workflow's checks, from the pinned checkout: the stubs render from .github/cpp-ci.toml, the include
+# comments name what their files use, every ranges:: is qualified, and the headers are layered as tools/layering.toml says.
 audit() {
-        (cd "${root}" && python3 -I tools/include_comments.py && python3 -I tools/qualified_ranges.py \
-                && python3 -I "${cpp_ci}/.github/actions/layering/layering.py" tools/layering.toml)
+        local action="${cpp_ci}/.github/actions/audit" status=0
+        cd "${root}" || return 1
+        python3 -I "${action}/stubs.py" || status=1
+        python3 -I "${action}/include_comments.py" || status=1
+        python3 -I "${action}/qualified_ranges.py" || status=1
+        python3 -I "${cpp_ci}/.github/actions/layering/layering.py" tools/layering.toml || status=1
+        return "${status}"
 }
 
 # The working draft at the tag the headers cite, from the draft's own repository, then the check of their wording.

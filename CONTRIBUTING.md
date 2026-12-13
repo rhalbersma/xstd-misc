@@ -34,15 +34,14 @@ This repository enforces its quality bar through CI rather than through review d
 
   Write a conditional across lines rather than packing it onto one. gcov counts per line, so a single-line `if`/`else` can only read as wholly covered or wholly uncovered, and a half-tested one reads as covered.
 - **No sanitizer failures.** The [Sanitizers workflow](.github/workflows/sanitizers.yml) runs ASan+LSan, UBSan and the implicit-conversion sanitizer, against both libstdc++ and libc++. Leak detection is on.
-- **The standard libraries' own tests pass.** The `std_test_suites` legs of the [GCC](.github/workflows/gcc.yml) and [Clang libc++](.github/workflows/clang-libc++.yml) workflows run libc++'s, libstdc++'s and the MSVC STL's tests of `to_underlying` and the hashes against xstd's - see [Standard library test suites](#standard-library-test-suites) below.
+- **The standard libraries' own tests pass.** The `std_test_suites` legs of the [GCC](.github/workflows/gcc.yml), [Clang libc++](.github/workflows/clang-libc++.yml) and [MSVC](.github/workflows/msvc.yml) workflows run libc++'s, libstdc++'s and the MSVC STL's tests of `to_underlying` and the hashes against xstd's, the MSVC STL's alone under MSVC - see [Standard library test suites](#standard-library-test-suites) below.
 - **The public headers stay self-sufficient.** Each header is compiled as its own translation unit (see `test/CMakeLists.txt`); don't rely on include order from another header.
 - **A public header's compile cost does not grow unremarked.** The [Compile budget workflow](.github/workflows/compile-budget.yml) compiles each public header on its own under Clang, on a pull request that changes `include/`, and compares it with the base: it fails when a header's preprocessed lines, class template instantiations or function template instantiations grow by more than 5%, and reports the frontend's time beside them without gating on it. It is not a required check: growth the change earns is said so in the pull request, and the table in the job's summary shows which header grew and by how much.
 - **The README's examples compile.** `test/CMakeLists.txt` writes each ```` ```cpp ```` block of [README.md](README.md) to a translation unit of its own, `readme.example<n>`, built with the tests' warnings on every leg.
 - **The reference's examples print what their pages show.** [`examples/CMakeLists.txt`](examples/CMakeLists.txt) builds each example written here, and [`examples/cppreference/CMakeLists.txt`](examples/cppreference/CMakeLists.txt) each one ported from cppreference.com, with the tests' warnings on every leg. CTest runs each as `example.<group>.<header>` or `example.cppreference.<page>`, and [`examples/check_output.cmake`](examples/check_output.cmake) compares what it prints with the `.out` beside it, line endings aside. The site build fails on a header page with no Example section and on an example no page shows.
 - **The documentation site builds.** The [Pages workflow](.github/workflows/pages.yml) runs `mkdocs build --strict` over the README and `doc/`, which fails on a link to a page or an anchor that does not exist, and deploys the site from `main`.
 - **The library stays a leaf.** `test/CMakeLists.txt` fails the configure step if any public header includes `<xstd/ints/...>` or `<xstd/bits/...>`. A facility that needs one of them belongs in that library, not here.
-- **Every name an include's comment lists is used.** The [Audit workflow](.github/workflows/audit.yml) runs `python3 tools/include_comments.py`, which fails on a name in an include's trailing comment that the file's code does not use, over `include/`, `test/` and `examples/`. `misc-include-cleaner` checks the include itself, and only over the public headers. An `IWYU pragma: export` or `IWYU pragma: keep` line lists what the include provides rather than what the file spells, and is exempt.
-- **Every `ranges::` says whose ranges it means.** The same job runs `python3 tools/qualified_ranges.py`, which fails on a `ranges::` in the code of those trees that is not written `std::ranges::`, `xstd::ranges::` or `::ranges::` (range-v3). Inside `namespace xstd`, an unqualified `ranges::` finds a sibling library's `xstd::ranges` before either of the others.
+- **What no compiler checks holds.** The [Audit workflow](.github/workflows/audit.yml) runs cpp-ci's audit: every workflow stub is what [`.github/cpp-ci.toml`](.github/cpp-ci.toml) renders, and every other workflow is listed there as this repository's own; every name an include's trailing comment lists is one its file uses; and every `ranges::` says whose ranges it means. Edit the manifest, never a rendered stub, and render with `python3 -I "$(tools/cpp-ci.sh)/.github/actions/audit/stubs.py" --write`. `tools/ci-local.sh audit` runs the whole audit.
 - **The headers are layered.** The same job runs [rhalbersma/cpp-ci](https://github.com/rhalbersma/cpp-ci)'s layering action over [`tools/layering.toml`](tools/layering.toml), which names each folder's kind. It fails if the shared `include/xstd/misc/detail/` includes a public xstd-misc header, if two folders under `include/xstd/misc/` include each other's headers, directly or through others, if any header but an umbrella includes a public header, or if a folder's own `detail/` header is included from another folder, and on a folder the configuration does not classify.
 - **`clang-format` is clean.** The [Clang-Format workflow](.github/workflows/clang-format.yml) runs `clang-format --dry-run --Werror` over every header, test source and example against [`.clang-format`](.clang-format), so any diff fails the job. Run `clang-format -i` on changed files before pushing, with **version 22 or newer**: before 22, clang-format reads `{ a * b }` in a requires-expression as a pointer declaration. The style file is the one xstd-ints, xstd-misc and xstd-bits share, byte for byte. The repository-wide reformats are listed in [`.git-blame-ignore-revs`](.git-blame-ignore-revs); `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes a local `git blame` skip them, which GitHub's blame view does unasked.
 - **Workflow files pass `actionlint`.** The [Actionlint workflow](.github/workflows/actionlint.yml) validates GitHub Actions syntax and expressions.
@@ -78,8 +77,8 @@ adds a second 32-bit leg, i686 with GCC `-m32`, where `size_t` is 32 bits and th
 `__int128`. The MSVC workflow adds a third, x86 with VS 2026 in Debug, where `size_t` is 32
 bits and 64-bit members keep their 8-byte alignment under MSVC's own ABI.
 
-The GCC and Clang with libc++ workflows each add a `std_test_suites` leg, on the stable rung in Debug, that runs the
-standard libraries' own tests of the entities with a counterpart: see
+The GCC, Clang with libc++ and MSVC workflows each add a `std_test_suites` leg, on the stable rung in Debug, that runs
+the standard libraries' own tests of the entities with a counterpart: see
 [Standard library test suites](#standard-library-test-suites).
 
 ## Test suite requirements
@@ -289,12 +288,13 @@ build/mkdocs/bin/mkdocs serve --strict
 ## Standard library test suites
 
 libc++, libstdc++ and the MSVC STL each test their `to_underlying` and their hashes against the same paragraphs this
-library's tests are written to. With `-DXSTD_MISC_STD_TEST_SUITES=ON`, [`test/std-test-suite/`](test/std-test-suite/)
+library's tests are written to. With `-DXSTD_MISC_BUILD_STD_TEST_SUITES=ON`, [`test/std-test-suite/`](test/std-test-suite/)
 fetches those tests at the stable rung's tags, through cpp-ci's `std_test_suite` module at the commit the workflows pin,
 rewrites them onto `xstd::to_underlying` and `xstd::hash`, and registers each as a CTest test labelled
 `std-test-suite`. [`mapping.toml`](test/std-test-suite/mapping.toml) holds what is taken, how it is rewritten, and each
-departure with the reason for it. The `std_test_suites` jobs of the GCC and the Clang with libc++ workflows build them
-on every pull request, on the stable rung in Debug, since what is under test is the mapping rather than the compiler.
+departure with the reason for it. The `std_test_suites` jobs of the GCC, Clang with libc++ and MSVC workflows build them on
+every pull request, on the stable rung in Debug, since what is under test is the mapping rather than the compiler; MSVC
+builds the MSVC STL's alone, the other two needing a GCC- or Clang-style driver.
 
 | Suite | Tag | Tests | Under GCC 15 | Under Clang 22 with libc++ |
 | :---- | :-- | :---- | :----------- | :------------------------- |
@@ -327,7 +327,7 @@ not meet, such as C++26, is skipped with that reason in the build tree's `manife
 changed upstream fails configuration, so a moved pin is reviewed.
 
 ```sh
-cmake -S . -B build/suites -G Ninja -DCMAKE_CXX_COMPILER=g++-15 -DXSTD_MISC_STD_TEST_SUITES=ON
+cmake -S . -B build/suites -G Ninja -DCMAKE_CXX_COMPILER=g++-15 -DXSTD_MISC_BUILD_STD_TEST_SUITES=ON
 cmake --build build/suites --target std-test-suite-libcxx std-test-suite-libstdcxx std-test-suite-msvc-stl
 ctest --test-dir build/suites -L std-test-suite
 ```
@@ -378,7 +378,7 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | `actionlint / actionlint` | workflow syntax |
 | `android / all` | NDK r30 at API 35, 36 and 37 |
 | `apple_clang / all` | Xcode 16.4 and 26.6, Debug and Release |
-| `audit` | the include comments, the qualified `ranges::`, and the headers' layering against [`tools/layering.toml`](tools/layering.toml): every public header a leaf over the shared `detail/` |
+| `audit` | the stubs against `.github/cpp-ci.toml`, the include comments, the qualified `ranges::`, and the headers' layering against [`tools/layering.toml`](tools/layering.toml): every public header a leaf over the shared `detail/` |
 | `clang / all` | Clang 22, 23, 24-SVN with libstdc++ |
 | `clang_cl / all` | clang-cl on VS 2022, 2026, 2026-Preview |
 | `clang_format / clang-format` | `clang-format --dry-run --Werror` against [`.clang-format`](.clang-format) |
@@ -413,7 +413,7 @@ false with nothing here changing:
 - **The draft:** the wording the headers copy, against the newest draft and the draft repository's `main`, through
   `tools/check-draft-wording.py --any-draft`.
 - **The matrix:** the README's CI matrix, against cpp-ci's toolchain table at the commit the workflows call and at
-  cpp-ci's `main`, through `tools/check-readme-matrix.py`.
+  cpp-ci's `main`, through cpp-ci's `readme-matrix` action.
 
 A scheduled run that fails opens an issue titled "The weekly claims check failed", or comments on the open one.
 

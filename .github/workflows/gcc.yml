@@ -3,6 +3,8 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: GCC
 
 permissions:
@@ -15,28 +17,25 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
-  # canary.yml dispatches this weekly on main, the run its README badge shows.
+  # The canary dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:
-  # Whether this pull request can reach what the ladders build; see changes.yml.
+  # Whether this pull request changes anything a ladder builds.
   changes:
     uses: ./.github/workflows/changes.yml
 
-  # This library builds on every rung of the ladder, which is what
-  # the shared workflow defaults to.
+  # Every rung the shared workflow resolves. A pull request builds only the floor and ceiling rungs, in Debug; the
+  # weekly canary builds every rung and build type on main.
   gcc_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
     uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
     with:
-      # A pull request builds only the floor and ceiling rungs, in Debug. The
-      # all gate cannot see what was skipped, so the weekly canary covers it,
-      # building every rung and build type on main.
       reduce_on_pr: true
 
-  # 32-bit x86: a 32-bit size_t, 4-byte alignment for 64-bit integers, and no
-  # __int128. One rung in Debug, since what is under test is the target.
+  # 32-bit x86: a 32-bit size_t, 4-byte alignment for 64-bit integers, and no __int128. One rung in Debug, since what is
+  # under test is the target.
   i686:
     needs: changes
     if: needs.changes.outputs.build == 'true'
@@ -46,30 +45,8 @@ jobs:
       tiers: stable
       build_types: Debug
 
-  # The standard libraries' own tests of the entities with a counterpart, at the stable rung's tags. One rung in
-  # Debug, since what is under test is the mapping, not the compiler.
-  std_test_suites:
-    needs: changes
-    if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
-    with:
-      tiers: stable
-      build_types: Debug
-      cmake_args: -DXSTD_MISC_STD_TEST_SUITES=ON
-
-  # x86-64-v3: BMI2, LZCNT, POPCNT and AVX2, which the baseline x86-64 of every leg above leaves out, so the optimizer
-  # meets the instructions most deployed machines have. One rung and one build type suffice.
-  gcc_bmi2:
-    needs: changes
-    if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
-    with:
-      tiers: stable
-      build_types: Release
-      cxx_flags: -march=x86-64-v3
-
   # A release against libstdc++ with _GLIBCXX_ASSERTIONS, as several distributions build: the standard library checks
-  # the preconditions of every container, span and view this library hands it.
+  # the preconditions of every call the library makes into it.
   hardened:
     needs: changes
     if: needs.changes.outputs.build == 'true'
@@ -79,10 +56,32 @@ jobs:
       build_types: Release
       cxx_flags: -D_GLIBCXX_ASSERTIONS
 
-  # The name branch protection requires: green when every leg passed, or when the pull request changes nothing they build.
+  # x86-64-v3 turns on BMI2, LZCNT, POPCNT and AVX2, which the baseline x86-64 of every leg above leaves out. One rung
+  # and one build type suffice, the instructions being the processor's rather than the compiler's.
+  gcc_bmi2:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    with:
+      tiers: stable
+      build_types: Release
+      cxx_flags: -march=x86-64-v3
+
+  # The standard libraries' own tests of the entities with a counterpart, at the stable rung's releases, those the
+  # caller's mappings name. One rung in Debug, since what is under test is the mapping, not the compiler.
+  std_test_suites:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    with:
+      tiers: stable
+      build_types: Debug
+      cmake_args: -DXSTD_MISC_BUILD_STD_TEST_SUITES=ON
+
+  # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: gcc / all
-    needs: [ changes, gcc_ladder, i686, std_test_suites, gcc_bmi2, hardened ]
+    needs: [ changes, gcc_ladder, i686, hardened, gcc_bmi2, std_test_suites ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
