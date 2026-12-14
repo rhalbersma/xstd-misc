@@ -20,7 +20,7 @@ if ! "${CLAUDE_PROJECT_DIR}/tools/setup-toolchain.sh" > "${log}" 2>&1; then
         exit 1
 fi
 
-# CMake, gcovr and the unversioned clang-format come from PyPI into ~/.local/bin.
+# gcovr comes from PyPI into ~/.local/bin.
 if [ -n "${CLAUDE_ENV_FILE:-}" ]; then
         echo "export PATH=\"${HOME:-/root}/.local/bin:\${PATH}\"" >> "${CLAUDE_ENV_FILE}"
 fi
