@@ -1,14 +1,14 @@
 // Ported from the example on https://en.cppreference.com/w/cpp/utility/to_underlying by cppreference.com
 // contributors, at revision https://en.cppreference.com/mwiki/index.php?title=cpp/utility/to_underlying&oldid=158870,
 // and adapted to xstd::to_underlying by Rein Halbersma, 2026: it calls xstd::to_underlying where the original calls
-// std::to_underlying, and adds an enumerator kept in std::integral_constant, which only xstd::to_underlying takes.
+// std::to_underlying, and adds an enumerator kept in std::integral_constant, which only xstd::to_underlying takes. The
+// port prints through std::println where the original streams to std::cout.
 // Distributed under the Creative Commons Attribution-ShareAlike 3.0 Unported License and the GNU Free Documentation
 // License, as cppreference.com's content is: see LICENSE in this directory.
 
 #include <xstd/misc/utility/to_underlying.hpp> // to_underlying
 #include <cstdint>                             // uint32_t
-#include <iomanip>                             // setfill, setw
-#include <iostream>                            // cout, hex, uppercase
+#include <print>                               // println
 #include <type_traits>                         // integral_constant, is_same_v, underlying_type_t
 
 enum class E1 : char
@@ -43,11 +43,10 @@ auto main() -> int
                 alpha = (blue << 8)
         };
 
-        std::cout << std::hex << std::uppercase << std::setfill('0')
-                  << std::setw(8) << xstd::to_underlying(ColorMask::red) << '\n'
-                  << std::setw(8) << xstd::to_underlying(ColorMask::green) << '\n'
-                  << std::setw(8) << xstd::to_underlying(ColorMask::blue) << '\n'
-                  << std::setw(8) << xstd::to_underlying(ColorMask::alpha) << '\n';
+        std::println("{:08X}", xstd::to_underlying(ColorMask::red));
+        std::println("{:08X}", xstd::to_underlying(ColorMask::green));
+        std::println("{:08X}", xstd::to_underlying(ColorMask::blue));
+        std::println("{:08X}", xstd::to_underlying(ColorMask::alpha));
 
         // std::underlying_type_t<ColorMask> x = ColorMask::alpha; // Error: no known conversion
         [[maybe_unused]] std::underlying_type_t<ColorMask> const y = xstd::to_underlying(ColorMask::alpha); // OK

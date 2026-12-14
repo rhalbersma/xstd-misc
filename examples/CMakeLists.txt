@@ -31,6 +31,8 @@ foreach(e ${examples})
     )
     # An example lays a class out as its reader would, and -Wpadded reports the padding of every such layout.
     target_compile_options(example.${example_id} PRIVATE $<$<CXX_COMPILER_ID:Clang>:-Wno-padded>)
+    # An example prints through std::print, which is C++23, where the library itself asks for C++20.
+    target_compile_features(example.${example_id} PRIVATE cxx_std_23)
     add_test(
         NAME example.${example_id}
         COMMAND ${CMAKE_COMMAND}

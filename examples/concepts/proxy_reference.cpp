@@ -5,8 +5,8 @@
 
 #include <xstd/misc/concepts/proxy_reference.hpp> // proxy_reference
 #include <cstddef>                                // ptrdiff_t
-#include <iostream>                               // boolalpha, cout
 #include <iterator>                               // iter_value_t
+#include <print>                                  // println
 #include <vector>                                 // vector
 
 enum class shade : unsigned char
@@ -101,10 +101,9 @@ auto main() -> int
 
         reset(plain);
         reset(*shade_iterator(&word, 1));
-        std::cout << "plain is " << name(plain) << ", the packed shades are " << name(*shade_iterator(&word, 0)) << " and " << name(*shade_iterator(&word, 1)) << '\n';
+        std::println("plain is {}, the packed shades are {} and {}", name(plain), name(*shade_iterator(&word, 0)), name(*shade_iterator(&word, 1)));
 
-        std::cout << std::boolalpha;
-        std::cout << "proxy_reference<shade_reference> is " << xstd::proxy_reference<shade_reference> << '\n';
-        std::cout << "proxy_reference<shade&> is " << xstd::proxy_reference<shade&> << '\n';
-        std::cout << "proxy_reference<vector<bool>::const_reference> is " << xstd::proxy_reference<std::vector<bool>::const_reference> << '\n';
+        std::println("proxy_reference<shade_reference> is {}", xstd::proxy_reference<shade_reference>);
+        std::println("proxy_reference<shade&> is {}", xstd::proxy_reference<shade&>);
+        std::println("proxy_reference<vector<bool>::const_reference> is {}", xstd::proxy_reference<std::vector<bool>::const_reference>);
 }

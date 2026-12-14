@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <xstd/misc/type_traits/empty_member_type.hpp> // empty_member_type
-#include <iostream>                                    // boolalpha, cout
+#include <print>                                       // println
 #include <string>                                      // string
 #include <type_traits>                                 // conditional_t
 
@@ -25,8 +25,7 @@ struct entry
 
 auto main() -> int
 {
-        std::cout << std::boolalpha;
-        std::cout << "labelled entries 1 \"one\" and 1 \"uno\" are equal: " << (entry<true>(1, "one") == entry<true>(1, "uno")) << '\n';
-        std::cout << "unlabelled entries 1 \"one\" and 1 \"uno\" are equal: " << (entry<false>(1, "one") == entry<false>(1, "uno")) << '\n';
-        std::cout << "unlabelled entries 1 \"one\" and 2 \"two\" are equal: " << (entry<false>(1, "one") == entry<false>(2, "two")) << '\n';
+        std::println("labelled entries 1 \"one\" and 1 \"uno\" are equal: {}", entry<true>(1, "one") == entry<true>(1, "uno"));
+        std::println("unlabelled entries 1 \"one\" and 1 \"uno\" are equal: {}", entry<false>(1, "one") == entry<false>(1, "uno"));
+        std::println("unlabelled entries 1 \"one\" and 2 \"two\" are equal: {}", entry<false>(1, "one") == entry<false>(2, "two"));
 }

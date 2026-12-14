@@ -4,8 +4,8 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <xstd/misc/concepts/container_compatible_range.hpp> // container_compatible_range
-#include <iostream>                                          // boolalpha, cout
 #include <list>                                              // list
+#include <print>                                             // print, println
 #include <ranges>                                            // iota
 #include <string>                                            // string
 #include <vector>                                            // vector
@@ -27,10 +27,10 @@ auto print(std::vector<T> const& v) -> void
 {
         auto separator = "";
         for (auto const& e : v) {
-                std::cout << separator << e;
+                std::print("{}{}", separator, e);
                 separator = " ";
         }
-        std::cout << '\n';
+        std::print("\n");
 }
 
 auto main() -> int
@@ -40,7 +40,6 @@ auto main() -> int
         print(to_vector<unsigned>(std::views::iota(4U, 7U)));
 
         // A string is a range of characters, none of which converts to a string.
-        std::cout << std::boolalpha;
-        std::cout << "container_compatible_range<std::string, std::string> is " << xstd::container_compatible_range<std::string, std::string> << '\n';
-        std::cout << "container_compatible_range<std::vector<std::string>, std::string> is " << xstd::container_compatible_range<std::vector<std::string>, std::string> << '\n';
+        std::println("container_compatible_range<std::string, std::string> is {}", xstd::container_compatible_range<std::string, std::string>);
+        std::println("container_compatible_range<std::vector<std::string>, std::string> is {}", xstd::container_compatible_range<std::vector<std::string>, std::string>);
 }

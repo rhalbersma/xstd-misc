@@ -7,7 +7,7 @@
 #include <xstd/misc/concepts/proxy_semi_iterator.hpp> // proxy_semi_iterator
 #include <array>                                      // array
 #include <cstddef>                                    // ptrdiff_t
-#include <iostream>                                   // boolalpha, cout
+#include <print>                                      // println
 #include <type_traits>                                // is_pointer_v
 
 enum class shade : unsigned char
@@ -96,11 +96,10 @@ auto main() -> int
 
         *address_of_element(&plain[1])                = shade::dark;
         *address_of_element(shade_iterator(&word, 1)) = shade::dark;
-        std::cout << "plain: " << name(plain[0]) << ' ' << name(plain[1]) << '\n';
-        std::cout << "packed: " << name(*shade_iterator(&word, 0)) << ' ' << name(*shade_iterator(&word, 1)) << '\n';
+        std::println("plain: {} {}", name(plain[0]), name(plain[1]));
+        std::println("packed: {} {}", name(*shade_iterator(&word, 0)), name(*shade_iterator(&word, 1)));
 
-        std::cout << std::boolalpha;
-        std::cout << "proxy_iterator<shade_iterator> is " << xstd::proxy_iterator<shade_iterator> << '\n';
-        std::cout << "proxy_semi_iterator<shade_iterator> is " << xstd::proxy_semi_iterator<shade_iterator> << '\n';
-        std::cout << "proxy_iterator<shade*> is " << xstd::proxy_iterator<shade*> << '\n';
+        std::println("proxy_iterator<shade_iterator> is {}", xstd::proxy_iterator<shade_iterator>);
+        std::println("proxy_semi_iterator<shade_iterator> is {}", xstd::proxy_semi_iterator<shade_iterator>);
+        std::println("proxy_iterator<shade*> is {}", xstd::proxy_iterator<shade*>);
 }

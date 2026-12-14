@@ -4,7 +4,7 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <xstd/misc/type_traits/empty_base_type.hpp> // empty_base_type
-#include <iostream>                                  // boolalpha, cout
+#include <print>                                     // println
 #include <type_traits>                               // conditional_t
 
 struct use_count
@@ -27,10 +27,9 @@ auto main() -> int
 {
         auto counted = widget<true>();
         ++counted.uses;
-        std::cout << "uses: " << counted.uses << '\n';
+        std::println("uses: {}", counted.uses);
 
-        std::cout << std::boolalpha;
-        std::cout << "widget<true> counts its uses: " << counts_uses<widget<true>> << '\n';
-        std::cout << "widget<false> counts its uses: " << counts_uses<widget<false>> << '\n';
-        std::cout << "sizeof(widget<false>) == sizeof(int) is " << (sizeof(widget<false>) == sizeof(int)) << '\n';
+        std::println("widget<true> counts its uses: {}", counts_uses<widget<true>>);
+        std::println("widget<false> counts its uses: {}", counts_uses<widget<false>>);
+        std::println("sizeof(widget<false>) == sizeof(int) is {}", sizeof(widget<false>) == sizeof(int));
 }

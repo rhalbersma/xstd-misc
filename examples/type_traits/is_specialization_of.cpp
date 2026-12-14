@@ -4,8 +4,8 @@
 //          http://www.boost.org/LICENSE_1_0.txt)
 
 #include <xstd/misc/type_traits/is_specialization_of.hpp> // is_specialization_of_v
-#include <iostream>                                       // boolalpha, cout
 #include <optional>                                       // optional
+#include <print>                                          // print, println
 #include <string>                                         // basic_string, string
 
 // Prints a value, and what an optional holds rather than the optional itself.
@@ -16,26 +16,25 @@ auto print(T const& value) -> void
                 if (value.has_value()) {
                         print(*value);
                 } else {
-                        std::cout << "nothing";
+                        std::print("nothing");
                 }
         } else {
-                std::cout << value;
+                std::print("{}", value);
         }
 }
 
 auto main() -> int
 {
         print(42);
-        std::cout << ' ';
+        std::print(" ");
         print(std::optional<int>(7));
-        std::cout << ' ';
+        std::print(" ");
         print(std::optional<int>());
-        std::cout << ' ';
+        std::print(" ");
         print(std::optional<std::string>("text"));
-        std::cout << '\n';
+        std::print("\n");
 
         // The question is exact: a const specialization is not one.
-        std::cout << std::boolalpha;
-        std::cout << "is_specialization_of_v<std::string, std::basic_string> is " << xstd::is_specialization_of_v<std::string, std::basic_string> << '\n';
-        std::cout << "is_specialization_of_v<std::optional<int> const, std::optional> is " << xstd::is_specialization_of_v<std::optional<int> const, std::optional> << '\n';
+        std::println("is_specialization_of_v<std::string, std::basic_string> is {}", xstd::is_specialization_of_v<std::string, std::basic_string>);
+        std::println("is_specialization_of_v<std::optional<int> const, std::optional> is {}", xstd::is_specialization_of_v<std::optional<int> const, std::optional>);
 }
