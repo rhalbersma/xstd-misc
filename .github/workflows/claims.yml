@@ -34,7 +34,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: rhalbersma/cpp-ci/.github/actions/install-gcc@b99c14a995564a4261cf9b200309c3bbb67a17e6 # v0.19.1
+      - uses: rhalbersma/cpp-ci/.github/actions/install-gcc@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
         with:
           version: "15"
           trunk: "false"
@@ -102,7 +102,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: rhalbersma/cpp-ci/.github/actions/readme-matrix@b99c14a995564a4261cf9b200309c3bbb67a17e6 # v0.19.1
+      - uses: rhalbersma/cpp-ci/.github/actions/readme-matrix@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
 
   report:
     needs: [ hash2-develop, draft, matrix ]
