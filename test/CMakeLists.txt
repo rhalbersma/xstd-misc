@@ -184,6 +184,22 @@ if(readme_example EQUAL 0)
     message(FATAL_ERROR "README.md has no ```cpp block, so no example of it is compiled")
 endif()
 
+# What links std::print: nothing more on most targets, and -lstdc++exp on MinGW, which keeps its console support there.
+include(CheckCXXSourceCompiles)
+block(SCOPE_FOR VARIABLES PROPAGATE example_print_libraries)
+    set(CMAKE_CXX_STANDARD 23)
+    set(print_program "#include <print>\nint main() { std::print(\"{}\", 0); }")
+    set(example_print_libraries)
+    check_cxx_source_compiles("${print_program}" XSTD_MISC_EXAMPLES_PRINT_LINKS)
+    if(NOT XSTD_MISC_EXAMPLES_PRINT_LINKS)
+        set(CMAKE_REQUIRED_LIBRARIES stdc++exp)
+        check_cxx_source_compiles("${print_program}" XSTD_MISC_EXAMPLES_PRINT_LINKS_WITH_EXP)
+        if(XSTD_MISC_EXAMPLES_PRINT_LINKS_WITH_EXP)
+            set(example_print_libraries stdc++exp)
+        endif()
+    endif()
+endblock()
+
 # Each reference page's example is built with the same warnings, run, and what it prints checked against the output
 # the page shows. Those written for this library are under its licence; those ported from cppreference.com are under
 # CC-BY-SA 3.0 and the GFDL, and so is the CMakeLists.txt beside them that builds them.

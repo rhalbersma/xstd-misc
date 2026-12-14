@@ -23,6 +23,7 @@ foreach(e ${ported_examples})
     target_link_libraries(
         example.cppreference.${stem} PRIVATE
         xstd::misc
+        ${example_print_libraries}
         ${project_id}_test_options
     )
     # An example lays a class out as its reader would, and -Wpadded reports the padding of every such layout.
