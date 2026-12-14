@@ -1,0 +1,163 @@
+#          Copyright Rein Halbersma 2014-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# What cpp-ci renders into .github/workflows: the stubs every xstd library shares, from this repository's own values.
+# Edit this, then run cpp-ci's stubs.py --write at the pin, as tools/ci-local.sh stubs does; the Audit workflow fails
+# on a stub that differs from what renders, and on a workflow neither rendered nor listed under [own].
+
+prefix = "XSTD_MISC"
+copyright = "2014-2026"
+pin = "395543f0dfee838275772515c86e3e022bd48ec8"
+release = "v0.19.2"
+
+[schedule]
+canary = "52 5 * * 2"
+claims = "41 6 * * 2"
+codeql = "17 3 * * 1"
+coverage = "30 3 * * 2"
+scorecard = "30 4 * * 1"
+
+[changes]
+readme_examples = true
+
+[ladders.gcc]
+legs = ["i686", "hardened", "bmi2", "std_test_suites"]
+
+[ladders.clang]
+legs = ["bmi2"]
+
+[ladders."clang-libc++"]
+legs = ["hardened", "std_test_suites"]
+
+[ladders.msvc]
+legs = ["x86", "std_test_suites"]
+
+[jobs.clang-format]
+with = """
+# The reference pages' examples are code their readers copy, so they are held to the same layout.
+paths: include test examples
+"""
+
+[jobs.clang-tidy]
+with = """
+# The generated per-header units, as run-clang-tidy matches them against the compile database's absolute paths.
+self_sufficiency_regex: ${{ github.workspace }}/build/test/header_self_sufficiency/.*
+test_dir: test/src
+# Boost.Hash2 and the test suite's Boost libraries, beside the manifest and again under the build tree.
+adapted_dirs: >-
+  vcpkg_installed/x64-linux/include
+  build/vcpkg_installed/x64-linux/include
+"""
+
+[jobs.coverage]
+with = """
+fail_under_line: 100
+fail_under_branch: 100
+# The shared default, and the reference pages' examples, which run the library rather than test it.
+exclude: test/.* build/.* examples/.*
+"""
+
+[jobs.compile-budget]
+with = """
+glob: xstd/**/*.hpp
+# The headers users include; a detail header is costed through the public ones that include it.
+exclude: "*/detail/*"
+# The standard the library's INTERFACE asks for, rather than the C++26 the shared workflow defaults to.
+flags: -std=c++20
+# Boost.Hash2, which the hashing headers include.
+vcpkg_features: test
+"""
+
+[claims]
+jobs = '''
+# The suite at the stable rung, against Boost's newest release with Hash2 at the head of its develop branch. A Hash2
+# change that renames an algorithm class the avalanching trait declares, or alters the bytes a flavor writes and the
+# known-answer digests pin, fails here before it ships in a release.
+hash2-develop:
+  runs-on: ubuntu-24.04
+  permissions:
+    contents: read
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - uses: rhalbersma/cpp-ci/.github/actions/install-gcc@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
+      with:
+        version: "15"
+        trunk: "false"
+
+    - name: Build Boost's newest release, with Hash2 at develop
+      run: |
+        set -euo pipefail
+        tag="$(git ls-remote --tags https://github.com/boostorg/boost.git 'refs/tags/boost-*' \
+          | sed -n 's|.*refs/tags/\(boost-[0-9]*\.[0-9]*\.[0-9]*\)$|\1|p' | sort -V | tail -1)"
+        src="${RUNNER_TEMP}/boost-src"
+        mkdir -p "${src}"
+        curl -fsSL --retry 3 "https://github.com/boostorg/boost/releases/download/${tag}/${tag}-cmake.tar.xz" \
+          | tar -xJ -C "${src}" --strip-components=1
+        rm -rf "${src}/libs/hash2"
+        git clone --quiet --depth 1 --branch develop https://github.com/boostorg/hash2.git "${src}/libs/hash2"
+        echo "::notice::${tag}, with Hash2 at develop $(git -C "${src}/libs/hash2" rev-parse --short HEAD)"
+        cmake -S "${src}" -B "${RUNNER_TEMP}/boost-build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_CXX_COMPILER=g++-15 -DBOOST_INCLUDE_LIBRARIES="hash2;test;unordered"
+        cmake --build "${RUNNER_TEMP}/boost-build" --parallel
+        cmake --install "${RUNNER_TEMP}/boost-build" --prefix "${RUNNER_TEMP}/boost" > /dev/null
+
+    - name: Build and test the suite
+      run: |
+        set -euo pipefail
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=g++-15 \
+          -DCMAKE_PREFIX_PATH="${RUNNER_TEMP}/boost" -DCMAKE_CXX_SCAN_FOR_MODULES=OFF -DCMAKE_CXX_FLAGS_DEBUG=-g1
+        cmake --build build --parallel
+        ctest --test-dir build --output-on-failure --parallel
+
+# What the headers copy from the working draft, against the newest draft and against the draft repository's main
+# branch, which runs ahead of it: a paragraph that moves or changes fails here, not when a reader follows the link.
+draft:
+  runs-on: ubuntu-24.04
+  permissions:
+    contents: read
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Check the copied wording against the newest draft and the working draft
+      run: |
+        set -uo pipefail
+        cited="$(python3 -I tools/check-draft-wording.py --docno)"
+        newest="$(git ls-remote --tags https://github.com/cplusplus/draft.git 'refs/tags/n*' \
+          | sed -n 's|.*refs/tags/\(n[0-9]*\)$|\1|p' | sort -V | tail -1)"
+        if [ "${newest}" != "${cited}" ]; then
+          echo "::warning::the headers cite ${cited^^}, and the newest draft is ${newest^^}"
+        fi
+        status=0
+        for ref in "${newest}" main; do
+          dir="${RUNNER_TEMP}/draft-${ref}"
+          git -c advice.detachedHead=false clone --quiet --depth 1 --branch "${ref}" https://github.com/cplusplus/draft.git "${dir}" || { status=1; continue; }
+          echo "== cplusplus/draft at ${ref}"
+          python3 -I tools/check-draft-wording.py --any-draft "${dir}" || status=1
+        done
+        exit "${status}"
+'''
+
+[own.drift]
+[own.mutation]
+
+[setup]
+requirements = ["tools/clang-format-requirements.txt", "tools/cmake-requirements.txt"]
+boost = "hash2,test,unordered"
+
+# The working draft at the tag the headers cite, from the draft's own repository, then the check of their wording.
+[local.draft]
+what = "the wording the headers copy, against the working draft at the tag they cite"
+run = '''
+docno="$(python3 -I tools/check-draft-wording.py --docno)"
+[ -d "$OUT/.git" ] || { git init -q "$OUT" && git -C "$OUT" remote add origin https://github.com/cplusplus/draft.git; }
+git -C "$OUT" fetch -q --depth 1 origin tag "$docno"
+git -C "$OUT" checkout -q "$docno"
+python3 -I tools/check-draft-wording.py "$OUT"
+'''

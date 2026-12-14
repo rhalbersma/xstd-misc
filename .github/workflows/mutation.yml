@@ -31,12 +31,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: rhalbersma/cpp-ci/.github/actions/install-gcc@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+      - uses: rhalbersma/cpp-ci/.github/actions/install-gcc@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
         with:
           version: "15"
           trunk: "false"
 
-      - uses: rhalbersma/cpp-ci/.github/actions/install-clang@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+      - uses: rhalbersma/cpp-ci/.github/actions/install-clang@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
         with:
           version: "22"
           llvm_suffix: "-22"

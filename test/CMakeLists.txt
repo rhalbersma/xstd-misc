@@ -283,7 +283,7 @@ add_subdirectory(no-exceptions)
 
 # Off by default: the standard libraries' own test suites, fetched at the stable rungs' tags and rewritten onto the
 # entities that have a standard counterpart.
-option(${project_option_prefix}_STD_TEST_SUITES "Run the libc++ and libstdc++ test suites against the entities with a standard counterpart" OFF)
-if(${project_option_prefix}_STD_TEST_SUITES)
+option(${project_option_prefix}_BUILD_STD_TEST_SUITES "Run the standard libraries' test suites against the entities with a standard counterpart" OFF)
+if(${project_option_prefix}_BUILD_STD_TEST_SUITES)
     add_subdirectory(std-test-suite)
 endif()
