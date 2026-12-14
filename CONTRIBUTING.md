@@ -332,6 +332,10 @@ cmake --build build/suites --target std-test-suite-libcxx std-test-suite-libstdc
 ctest --test-dir build/suites -L std-test-suite
 ```
 
+The [Test-suite trunk workflow](.github/workflows/std-test-suite-trunk.yml) runs libstdc++'s at GCC trunk weekly, with
+`-DXSTD_MISC_STD_TEST_SUITE_RUNG=development`, against the same mapping, as an early warning of what the next release's
+tests change; it reports an entry trunk has edited rather than failing configuration, and is no gate.
+
 ## Mutation tests
 
 Full coverage says a line ran, not that a test would fail if it were wrong, and a concept or a requires-clause

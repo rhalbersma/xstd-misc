@@ -21,6 +21,14 @@ include(${cpp-ci_SOURCE_DIR}/cmake/StdTestSuite.cmake)
 # The suites test to_underlying from C++23, the first standard to declare it.
 set(CMAKE_CXX_STANDARD 23)
 
+# The development rung runs GCC trunk's libstdc++ tests through the stable rung's mapping, reporting stale entries.
+set(XSTD_MISC_STD_TEST_SUITE_RUNG stable CACHE STRING "The cpp-ci rung whose pinned suites run: stable, or development")
+set_property(CACHE XSTD_MISC_STD_TEST_SUITE_RUNG PROPERTY STRINGS stable development)
+if(XSTD_MISC_STD_TEST_SUITE_RUNG STREQUAL "development")
+    std_test_suite(libstdcxx MAPPING mapping.toml LINK_LIBRARIES xstd::misc Boost::hash2 RUNG development WARN_STALE)
+    return()
+endif()
+
 # The suites test hash, whose Boost.Hash2 its consumer links.
 if(NOT MSVC)
     # The libc++ and libstdc++ tests need a GCC- or Clang-style driver; the MSVC STL's alone run under MSVC.

@@ -49,7 +49,7 @@ jobs:
           fi
           git diff --name-only "${BASE}" HEAD > "${RUNNER_TEMP}/changed"
           unbuilt='\.md$|^LICENSE_1_0\.txt$|^doc/|^tools/|^mkdocs\.yml$|^\.clang-format$|^\.git-blame-ignore-revs$|^\.github/cpp-ci\.toml$'
-          unbuilt="${unbuilt}"'|^\.github/workflows/(actionlint|audit|canary|claims|clang-format|codeql|compile-budget|consumption|coverage|drift|mutation|pages|scorecard)\.yml$'
+          unbuilt="${unbuilt}"'|^\.github/workflows/(actionlint|audit|canary|claims|clang-format|codeql|compile-budget|consumption|coverage|drift|mutation|pages|scorecard|std-test-suite-trunk)\.yml$'
           examples() {
             git show "$1:README.md" 2> /dev/null \
               | awk '{ sub(/\r$/, "") } !in_example && /^```cpp$/ { in_example = 1; print; next } in_example && /^```$/ { in_example = 0 } in_example' \
