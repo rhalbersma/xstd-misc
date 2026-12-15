@@ -26,6 +26,9 @@ nav:
   - Overview: index.md
   - Reference:
     - reference/index.md
+    - attributes.hpp:
+      - reference/attributes/index.md
+      - always_inline.hpp: reference/attributes/always_inline.md
     - concepts.hpp:
       - reference/concepts/index.md
       - container_compatible_range.hpp: reference/concepts/container_compatible_range.md
