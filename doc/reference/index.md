@@ -55,6 +55,7 @@ counterpart sits beside its nearest kin, citing the kin's clause where one is sh
 
 | Entity | Kind | Counterpart |
 | :-- | :-- | :-- |
+| `XSTD_ALWAYS_INLINE` | New | [[dcl.inline]](https://eel.is/c++draft/dcl.inline) none: `inline` permits a definition in every translation unit and leaves inline substitution to the implementation; spells `gnu::always_inline`, or `msvc::forceinline` on MSVC, which requires it |
 | `XSTD_NO_UNIQUE_ADDRESS` | Spells | [[dcl.attr.nouniqueaddr]](https://eel.is/c++draft/dcl.attr.nouniqueaddr) as `msvc::no_unique_address` where the MSVC-compatible frontend reads the standard one as layout-neutral |
 | `conditional_data_member`<br>`empty_base_type`<br>`empty_member_type` | New | [[dcl.attr.nouniqueaddr]](https://eel.is/c++draft/dcl.attr.nouniqueaddr) none: the standard has no type that keeps the place of a base or member that may be absent |
 | `simple_allocator` | Copied | [[allocator.requirements.general]/99](https://eel.is/c++draft/allocator.requirements.general#99) as a concept users can name |
@@ -118,6 +119,7 @@ Each group of headers has a page, and each header a page under it. The headers t
 `functional` groups and `hash_algorithm`, are left out of `<xstd/misc.hpp>`, `hash_algorithm` out of
 `<xstd/misc/concepts.hpp>` too, and a consumer who includes one links `Boost::hash2`:
 
+- [`<xstd/misc/attributes.hpp>`](attributes/index.md)
 - [`<xstd/misc/concepts.hpp>`](concepts/index.md)
 - [`<xstd/misc/format.hpp>`](format/index.md)
 - [`<xstd/misc/functional.hpp>`](functional/index.md)

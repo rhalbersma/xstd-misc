@@ -113,6 +113,11 @@ for ABI reasons and puts the semantics behind `[[msvc::no_unique_address]]`. The
 macro expands to the token, not to the brackets, so it reads as an attribute at
 the point of use.
 
+`XSTD_ALWAYS_INLINE` is a macro for the same reason, and in its own umbrella because no standard header declares
+attributes. Every compiler may ignore an attribute it does not recognize, but each reports it: MSVC as C5030, GCC under
+`-Wattributes` and Clang under `-Wunknown-attributes`, so a build with warnings as errors fails on whichever spelling it
+does not know. Writing both, `[[gnu::always_inline, msvc::forceinline]]`, fails on all three.
+
 ### `to_underlying`
 
 Inspired by Item 10 of Scott Meyers' [*Effective Modern C++*](https://www.oreilly.com/library/view/effective-modern-c/9781491908419/)
