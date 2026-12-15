@@ -9,8 +9,8 @@
 
 prefix = "XSTD_MISC"
 copyright = "2014-2026"
-pin = "07152eea1b20a297d954008a850f1d221769c9e1"
-release = "v0.21.0"
+pin = "876927f275d877574c6023e87f3072edb42aaadc"
+release = "v0.21.1"
 
 [readme]
 repository = "rhalbersma/xstd-misc"
@@ -89,7 +89,7 @@ hash2-develop:
       with:
         persist-credentials: false
 
-    - uses: rhalbersma/cpp-ci/.github/actions/install-gcc@07152eea1b20a297d954008a850f1d221769c9e1 # v0.21.0
+    - uses: rhalbersma/cpp-ci/.github/actions/install-gcc@876927f275d877574c6023e87f3072edb42aaadc # v0.21.1
       with:
         version: "15"
         trunk: "false"
