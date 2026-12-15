@@ -23,10 +23,13 @@ foreach(e ${ported_examples})
     target_link_libraries(
         example.cppreference.${stem} PRIVATE
         xstd::misc
+        ${example_print_libraries}
         ${project_id}_test_options
     )
     # An example lays a class out as its reader would, and -Wpadded reports the padding of every such layout.
     target_compile_options(example.cppreference.${stem} PRIVATE $<$<CXX_COMPILER_ID:Clang>:-Wno-padded>)
+    # An example prints through std::print, which is C++23, where the library itself asks for C++20.
+    target_compile_features(example.cppreference.${stem} PRIVATE cxx_std_23)
     add_test(
         NAME example.cppreference.${stem}
         COMMAND ${CMAKE_COMMAND}

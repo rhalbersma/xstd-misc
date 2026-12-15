@@ -6,9 +6,9 @@
 #include <xstd/misc/concepts/simple_allocator.hpp> // simple_allocator
 #include <array>                                   // array
 #include <cstddef>                                 // byte
-#include <iostream>                                // boolalpha, cout
 #include <memory>                                  // allocator
 #include <memory_resource>                         // memory_resource, monotonic_buffer_resource, polymorphic_allocator
+#include <print>                                   // println
 
 // Stores a value in storage from any allocator, reads it back and returns the storage.
 template<xstd::simple_allocator Alloc>
@@ -27,12 +27,11 @@ auto main() -> int
         auto buffer   = std::array<std::byte, 256>();
         auto resource = std::pmr::monotonic_buffer_resource(buffer.data(), buffer.size());
 
-        std::cout << round_trip(std::allocator<int>(), 1) << '\n';
-        std::cout << round_trip(std::pmr::polymorphic_allocator<int>(&resource), 2) << '\n';
+        std::println("{}", round_trip(std::allocator<int>(), 1));
+        std::println("{}", round_trip(std::pmr::polymorphic_allocator<int>(&resource), 2));
 
         // A memory resource hands out bytes, not elements, so it is no allocator.
-        std::cout << std::boolalpha;
-        std::cout << "simple_allocator<std::allocator<int>> is " << xstd::simple_allocator<std::allocator<int>> << '\n';
-        std::cout << "simple_allocator<std::pmr::polymorphic_allocator<int>> is " << xstd::simple_allocator<std::pmr::polymorphic_allocator<int>> << '\n';
-        std::cout << "simple_allocator<std::pmr::memory_resource*> is " << xstd::simple_allocator<std::pmr::memory_resource*> << '\n';
+        std::println("simple_allocator<std::allocator<int>> is {}", xstd::simple_allocator<std::allocator<int>>);
+        std::println("simple_allocator<std::pmr::polymorphic_allocator<int>> is {}", xstd::simple_allocator<std::pmr::polymorphic_allocator<int>>);
+        std::println("simple_allocator<std::pmr::memory_resource*> is {}", xstd::simple_allocator<std::pmr::memory_resource*>);
 }

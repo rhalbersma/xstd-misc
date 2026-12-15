@@ -9,8 +9,12 @@
 
 prefix = "XSTD_MISC"
 copyright = "2014-2026"
-pin = "395543f0dfee838275772515c86e3e022bd48ec8"
-release = "v0.19.2"
+pin = "07152eea1b20a297d954008a850f1d221769c9e1"
+release = "v0.21.0"
+
+[readme]
+repository = "rhalbersma/xstd-misc"
+msvc_floor = "17.11"
 
 [schedule]
 canary = "52 5 * * 2"
@@ -85,7 +89,7 @@ hash2-develop:
       with:
         persist-credentials: false
 
-    - uses: rhalbersma/cpp-ci/.github/actions/install-gcc@395543f0dfee838275772515c86e3e022bd48ec8 # v0.19.2
+    - uses: rhalbersma/cpp-ci/.github/actions/install-gcc@07152eea1b20a297d954008a850f1d221769c9e1 # v0.21.0
       with:
         version: "15"
         trunk: "false"
@@ -149,7 +153,6 @@ draft:
 [own.mutation]
 
 [setup]
-requirements = ["tools/clang-format-requirements.txt", "tools/cmake-requirements.txt"]
 boost = "hash2,test,unordered"
 
 # The working draft at the tag the headers cite, from the draft's own repository, then the check of their wording.

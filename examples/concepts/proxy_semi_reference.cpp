@@ -5,7 +5,7 @@
 
 #include <xstd/misc/concepts/proxy_semi_reference.hpp> // proxy_semi_reference
 #include <bitset>                                      // bitset
-#include <iostream>                                    // boolalpha, cout
+#include <print>                                       // println
 #include <vector>                                      // vector
 
 // What a generic function is handed for one bit: a bool, or a class that stands in for one.
@@ -13,9 +13,9 @@ template<class R>
 auto print(R const& bit) -> void
 {
         if constexpr (xstd::proxy_semi_reference<R, bool>) {
-                std::cout << "a proxy for bool, reading " << static_cast<bool>(bit) << '\n';
+                std::println("a proxy for bool, reading {}", static_cast<bool>(bit));
         } else {
-                std::cout << "a bool, reading " << bit << '\n';
+                std::println("a bool, reading {}", bit);
         }
 }
 
@@ -25,7 +25,6 @@ auto main() -> int
         auto flags      = std::bitset<2>("01");
         auto const flag = true;
 
-        std::cout << std::boolalpha;
         print(bits[0]);
         print(flags[0]);
         print(flag);

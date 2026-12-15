@@ -8,8 +8,7 @@
 #include <boost/hash2/fnv1a.hpp>                 // fnv1a_32
 #include <boost/hash2/xxhash.hpp>                // xxhash_32
 #include <functional>                            // hash
-#include <iomanip>                               // setfill, setw
-#include <iostream>                              // boolalpha, cout, hex
+#include <print>                                 // println
 #include <string_view>                           // string_view
 
 // Hashes the bytes of a message under any Boost.Hash2 algorithm, unseeded.
@@ -24,13 +23,11 @@ template<xstd::hash_algorithm H>
 
 auto main() -> int
 {
-        std::cout << std::hex << std::setfill('0');
-        std::cout << "fnv1a_32(\"xstd\")  = " << std::setw(8) << hash_bytes<boost::hash2::fnv1a_32>("xstd") << '\n';
-        std::cout << "xxhash_32(\"xstd\") = " << std::setw(8) << hash_bytes<boost::hash2::xxhash_32>("xstd") << '\n';
+        std::println("fnv1a_32(\"xstd\")  = {:08x}", hash_bytes<boost::hash2::fnv1a_32>("xstd"));
+        std::println("xxhash_32(\"xstd\") = {:08x}", hash_bytes<boost::hash2::xxhash_32>("xstd"));
 
         // A hasher takes a key where an algorithm takes bytes, so neither the standard's nor this library's is one.
-        std::cout << std::boolalpha;
-        std::cout << "hash_algorithm<boost::hash2::xxhash_32> is " << xstd::hash_algorithm<boost::hash2::xxhash_32> << '\n';
-        std::cout << "hash_algorithm<std::hash<int>> is " << xstd::hash_algorithm<std::hash<int>> << '\n';
-        std::cout << "hash_algorithm<xstd::hash<int>> is " << xstd::hash_algorithm<xstd::hash<int>> << '\n';
+        std::println("hash_algorithm<boost::hash2::xxhash_32> is {}", xstd::hash_algorithm<boost::hash2::xxhash_32>);
+        std::println("hash_algorithm<std::hash<int>> is {}", xstd::hash_algorithm<std::hash<int>>);
+        std::println("hash_algorithm<xstd::hash<int>> is {}", xstd::hash_algorithm<xstd::hash<int>>);
 }

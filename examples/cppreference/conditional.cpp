@@ -2,12 +2,13 @@
 // revision https://en.cppreference.com/mwiki/index.php?title=cpp/types/conditional&oldid=152806, and adapted to
 // xstd::conditional_data_member by Rein Halbersma, 2026: the type picked where the condition fails is an empty
 // member type tagged by the member it stands in for, and the example prints each type's name from a function of its
-// own rather than from typeid, whose names differ between compilers.
+// own rather than from typeid, whose names differ between compilers. The port prints through std::println where the
+// original streams to std::cout.
 // Distributed under the Creative Commons Attribution-ShareAlike 3.0 Unported License and the GNU Free Documentation
 // License, as cppreference.com's content is: see LICENSE in this directory.
 
 #include <xstd/misc/type_traits/conditional_data_member.hpp> // conditional_data_member, empty_member_type
-#include <iostream>                                          // cout
+#include <print>                                             // println
 #include <string_view>                                       // string_view
 #include <type_traits>                                       // is_same_v
 
@@ -33,7 +34,7 @@ auto main() -> int
         using Type2 = xstd::conditional_data_member<false, int, counter>::type;
         using Type3 = xstd::conditional_data_member<sizeof(int) >= sizeof(double), int, counter>::type;
 
-        std::cout << name<Type1>() << '\n';
-        std::cout << name<Type2>() << '\n';
-        std::cout << name<Type3>() << '\n';
+        std::println("{}", name<Type1>());
+        std::println("{}", name<Type2>());
+        std::println("{}", name<Type3>());
 }

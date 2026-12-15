@@ -5,7 +5,7 @@
 
 #include <xstd/misc/concepts/specialization_of.hpp> // specialization_of
 #include <deque>                                    // deque
-#include <iostream>                                 // boolalpha, cout
+#include <print>                                    // println
 #include <vector>                                   // vector
 
 // A view of the last element of any std::vector, which may be const: the owner's type names its constness.
@@ -35,11 +35,10 @@ auto main() -> int
         auto const letters = std::vector<char>{'a', 'b', 'c'};
 
         back_view(numbers).get() = 4;
-        std::cout << numbers.back() << ' ' << back_view(letters).get() << '\n';
+        std::println("{} {}", numbers.back(), back_view(letters).get());
 
-        std::cout << std::boolalpha;
-        std::cout << "specialization_of<std::vector<int>, std::vector> is " << xstd::specialization_of<std::vector<int>, std::vector> << '\n';
-        std::cout << "specialization_of<std::vector<int> const, std::vector> is " << xstd::specialization_of<std::vector<int> const, std::vector> << '\n';
-        std::cout << "specialization_of<std::vector<int>&, std::vector> is " << xstd::specialization_of<std::vector<int>&, std::vector> << '\n';
-        std::cout << "specialization_of<std::deque<int>, std::vector> is " << xstd::specialization_of<std::deque<int>, std::vector> << '\n';
+        std::println("specialization_of<std::vector<int>, std::vector> is {}", xstd::specialization_of<std::vector<int>, std::vector>);
+        std::println("specialization_of<std::vector<int> const, std::vector> is {}", xstd::specialization_of<std::vector<int> const, std::vector>);
+        std::println("specialization_of<std::vector<int>&, std::vector> is {}", xstd::specialization_of<std::vector<int>&, std::vector>);
+        std::println("specialization_of<std::deque<int>, std::vector> is {}", xstd::specialization_of<std::deque<int>, std::vector>);
 }
