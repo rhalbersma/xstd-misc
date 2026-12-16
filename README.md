@@ -29,7 +29,8 @@ The headers come at three levels:
 
 - `<xstd/misc.hpp>` includes the whole library but the headers that use Boost.Hash2.
 - An umbrella per standard header the library has counterparts for, named after it: `<xstd/misc/utility.hpp>` for
-  `<utility>`, `<xstd/misc/functional.hpp>` for `<functional>`, and so on.
+  `<utility>`, `<xstd/misc/functional.hpp>` for `<functional>`, and so on, and `<xstd/misc/attributes.hpp>` for the
+  attribute spellings, which no standard header holds.
 - Beneath each umbrella, in the folder of its name, a header per entity, such as
   `<xstd/misc/utility/to_underlying.hpp>`.
 
@@ -39,6 +40,7 @@ The umbrellas are:
 
 | Header | Description |
 | :----- | :---------- |
+| `<xstd/misc/attributes.hpp>` | `XSTD_ALWAYS_INLINE`, the vendors' spellings of an attribute that inlines a function at every call. |
 | `<xstd/misc/concepts.hpp>` | The proxy concepts, `specialization_of`, and two exposition-only concepts copied from the standard. `hash_algorithm`, a Boost.Hash2 hash algorithm, is opt-in, in `<xstd/misc/concepts/hash_algorithm.hpp>`. |
 | `<xstd/misc/format.hpp>` | A `std::formatter` that writes a Boost.Hash2 digest as hex. Opt-in. |
 | `<xstd/misc/functional.hpp>` | `hash` and `digest`: an unordered container's hash and a key's digest, from a seeded Boost.Hash2 algorithm. Opt-in. |

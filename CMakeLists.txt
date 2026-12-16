@@ -48,6 +48,8 @@ target_sources(
     BASE_DIRS include
     FILES
         include/xstd/misc.hpp
+        include/xstd/misc/attributes.hpp
+        include/xstd/misc/attributes/always_inline.hpp
         include/xstd/misc/concepts.hpp
         include/xstd/misc/concepts/container_compatible_range.hpp
         include/xstd/misc/concepts/hash_algorithm.hpp
@@ -57,6 +59,7 @@ target_sources(
         include/xstd/misc/concepts/proxy_semi_reference.hpp
         include/xstd/misc/concepts/simple_allocator.hpp
         include/xstd/misc/concepts/specialization_of.hpp
+        include/xstd/misc/detail/always_inline.hpp
         include/xstd/misc/detail/empty_member_type.hpp
         include/xstd/misc/detail/hash2_algorithms_fwd.hpp
         include/xstd/misc/detail/hash_algorithm.hpp
