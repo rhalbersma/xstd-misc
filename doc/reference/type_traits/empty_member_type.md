@@ -53,4 +53,4 @@ Output:
 | :----- | :------- |
 | [`empty_base_type`](empty_base_type.md) | the same for a base class, without comparisons |
 | [`conditional_data_member`](conditional_data_member.md) | picks this type where a condition fails |
-| [`XSTD_NO_UNIQUE_ADDRESS`](no_unique_address.md) | lets a member of this type take no storage |
+| [`XSTD_NO_UNIQUE_ADDRESS`](../attributes/no_unique_address.md) | lets a member of this type take no storage |

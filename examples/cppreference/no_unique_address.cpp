@@ -8,8 +8,8 @@
 // Distributed under the Creative Commons Attribution-ShareAlike 3.0 Unported License and the GNU Free Documentation
 // License, as cppreference.com's content is: see LICENSE in this directory.
 
+#include <xstd/misc/attributes/no_unique_address.hpp>  // XSTD_NO_UNIQUE_ADDRESS
 #include <xstd/misc/type_traits/empty_member_type.hpp> // empty_member_type
-#include <xstd/misc/type_traits/no_unique_address.hpp> // XSTD_NO_UNIQUE_ADDRESS
 #include <print>                                       // println
 
 struct Empty

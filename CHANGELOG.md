@@ -4,6 +4,18 @@ Each release of xstd-misc, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## 0.3.0 (2026-12-16)
+
+### `<xstd/misc/attributes.hpp>`
+
+- **Breaking:** `XSTD_NO_UNIQUE_ADDRESS` is declared in `<xstd/misc/attributes/no_unique_address.hpp>`, beside
+  `XSTD_ALWAYS_INLINE`, and `<xstd/misc/attributes.hpp>` exports it. `<xstd/misc/type_traits/no_unique_address.hpp>`
+  is gone, and `<xstd/misc/type_traits.hpp>` exports the macro only through `conditional_data_member`, whose members
+  are declared with it.
+- Each macro writes the `msvc::` spelling wherever `__has_cpp_attribute` reports it, and the other spelling elsewhere.
+  The spellings each compiler chooses are unchanged: MSVC and clang-cl take `msvc::no_unique_address`, MSVC takes
+  `msvc::forceinline`, and clang-cl takes `gnu::always_inline`.
+
 ## 0.2.3 (2026-12-16)
 
 - `<xstd/misc/attributes.hpp>` is new, for attribute spellings no standard header declares. `XSTD_ALWAYS_INLINE`

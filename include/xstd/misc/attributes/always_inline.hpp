@@ -6,6 +6,11 @@
 #ifndef XSTD_MISC_ATTRIBUTES_ALWAYS_INLINE_HPP
 #define XSTD_MISC_ATTRIBUTES_ALWAYS_INLINE_HPP
 
-#include <xstd/misc/detail/always_inline.hpp> // IWYU pragma: export; XSTD_ALWAYS_INLINE
+// The vendor spelling where the compiler has it: each compiler reports an attribute it does not recognize.
+#if __has_cpp_attribute(msvc::forceinline)
+#define XSTD_ALWAYS_INLINE msvc::forceinline
+#else
+#define XSTD_ALWAYS_INLINE gnu::always_inline
+#endif
 
 #endif // XSTD_MISC_ATTRIBUTES_ALWAYS_INLINE_HPP

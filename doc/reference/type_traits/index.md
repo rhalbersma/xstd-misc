@@ -1,8 +1,6 @@
 # `<xstd/misc/type_traits.hpp>`
 
 ```cpp
-#define XSTD_NO_UNIQUE_ADDRESS see below
-
 namespace xstd {
   template<class Tag = void>
     struct empty_base_type {};
@@ -27,7 +25,6 @@ namespace xstd {
 | :----- | :------- |
 | [`<xstd/misc/type_traits/empty_base_type.hpp>`](empty_base_type.md) | `empty_base_type` |
 | [`<xstd/misc/type_traits/empty_member_type.hpp>`](empty_member_type.md) | `empty_member_type` |
-| [`<xstd/misc/type_traits/no_unique_address.hpp>`](no_unique_address.md) | `XSTD_NO_UNIQUE_ADDRESS` |
 | [`<xstd/misc/type_traits/conditional_data_member.hpp>`](conditional_data_member.md) | `conditional_data_member` |
 | [`<xstd/misc/type_traits/hash_algorithm_is_avalanching.hpp>`](hash_algorithm_is_avalanching.md) | `hash_algorithm_is_avalanching` |
 | [`<xstd/misc/type_traits/is_specialization_of.hpp>`](is_specialization_of.md) | `is_specialization_of` |

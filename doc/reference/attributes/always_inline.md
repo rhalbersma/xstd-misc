@@ -7,8 +7,8 @@
 ```
 
 A portable spelling of the attribute name that asks the compiler to inline a function at every call. It expands to
-`msvc::forceinline` on MSVC and to `gnu::always_inline` elsewhere, clang-cl included. It is written inside the
-brackets, as `[[XSTD_ALWAYS_INLINE]]`.
+`msvc::forceinline` wherever the compiler has that spelling, as MSVC does, and to `gnu::always_inline` elsewhere,
+clang-cl included. It is written inside the brackets, as `[[XSTD_ALWAYS_INLINE]]`.
 
 ### Notes
 
@@ -36,6 +36,6 @@ Output:
 
 | Entity | Relation |
 | :----- | :------- |
-| [`XSTD_NO_UNIQUE_ADDRESS`](../type_traits/no_unique_address.md) | the other attribute the vendors spell differently |
+| [`XSTD_NO_UNIQUE_ADDRESS`](no_unique_address.md) | the other attribute the vendors spell differently |
 | [`always_inline`](https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-always_005finline-function-attribute) | the GCC and Clang attribute it spells |
 | [`[[msvc::forceinline]]`](https://learn.microsoft.com/en-us/cpp/cpp/attributes) | the MSVC attribute it spells |

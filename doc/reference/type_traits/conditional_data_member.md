@@ -41,5 +41,5 @@ Output:
 | Entity | Relation |
 | :----- | :------- |
 | [`empty_member_type`](empty_member_type.md) | the type it picks where the condition fails |
-| [`XSTD_NO_UNIQUE_ADDRESS`](no_unique_address.md) | lets that member take no storage |
+| [`XSTD_NO_UNIQUE_ADDRESS`](../attributes/no_unique_address.md) | lets that member take no storage |
 | [`std::conditional`](https://en.cppreference.com/w/cpp/types/conditional) | the standard trait it is built on |

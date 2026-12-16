@@ -195,8 +195,9 @@ it. The folders under `include/xstd/misc/` stack in two kinds:
   `hash_algorithm`, `hash_algorithm_is_avalanching`, `is_specialization_of`, `empty_member_type` and
   `XSTD_NO_UNIQUE_ADDRESS`, and the forward declarations of Hash2's algorithms. It includes no public xstd-misc
   header.
-- **The layers above it are fronts.** `concepts/`, `type_traits/`, `utility/`, `format/` and `functional/`: each
-  public header re-exports what `detail/` defines, or builds on the layers below it, and never on one above.
+- **The layers above it are fronts.** `attributes/`, `concepts/`, `type_traits/`, `utility/`, `format/` and
+  `functional/`: each public header defines what no other folder needs, as `XSTD_ALWAYS_INLINE` is, re-exports what
+  `detail/` defines, or builds on the layers below it, and never on one above.
 
 Two rules make every header deletable on its own, and every folder too:
 
