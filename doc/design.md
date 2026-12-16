@@ -119,11 +119,13 @@ warnings as errors fails on whichever spelling it does not know.
 Writing both, `[[gnu::always_inline, msvc::forceinline]]`, fails on all three.
 
 Both live in `<xstd/misc/attributes.hpp>`, because no standard header declares attributes, and both pick their
-spelling by asking `__has_cpp_attribute` for the `msvc::` one rather than by testing `_MSC_VER`. The two questions part
-on clang-cl. On an MSVC target Clang follows MSVC's layout, ignoring the standard `no_unique_address` and honouring
-`msvc::no_unique_address`, so clang-cl must take the vendor spelling; but Clang has no `msvc::forceinline` and knows
-`gnu::always_inline` everywhere, so clang-cl must not. Asking for the attribute answers each correctly, and keeps
-answering if a compiler later adds the other spelling.
+spelling by asking `__has_cpp_attribute` rather than by testing `_MSC_VER`. The two part on clang-cl. On an MSVC
+target Clang follows MSVC's layout, ignoring the standard `no_unique_address` and honouring
+`msvc::no_unique_address`, so clang-cl must take the vendor spelling; but it knows `gnu::always_inline` everywhere,
+so for inlining it need not. Each macro therefore asks for the spelling whose presence settles the choice:
+`msvc::no_unique_address`, which only an MSVC target reports, and `gnu::always_inline`, which every compiler but
+MSVC reports. Asking for `msvc::forceinline` instead would not do: Clang 23 reports it on every target, and ignores
+it with a warning off MSVC.
 
 ### `to_underlying`
 

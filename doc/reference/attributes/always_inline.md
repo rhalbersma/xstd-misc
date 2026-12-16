@@ -7,8 +7,8 @@
 ```
 
 A portable spelling of the attribute name that asks the compiler to inline a function at every call. It expands to
-`msvc::forceinline` wherever the compiler has that spelling, as MSVC does, and to `gnu::always_inline` elsewhere,
-clang-cl included. It is written inside the brackets, as `[[XSTD_ALWAYS_INLINE]]`.
+`gnu::always_inline` wherever the compiler has that spelling, clang-cl included, and to `msvc::forceinline` on MSVC,
+which does not. It is written inside the brackets, as `[[XSTD_ALWAYS_INLINE]]`.
 
 ### Notes
 
