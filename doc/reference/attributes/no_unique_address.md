@@ -1,4 +1,4 @@
-# `<xstd/misc/type_traits/no_unique_address.hpp>`
+# `<xstd/misc/attributes/no_unique_address.hpp>`
 
 ## `XSTD_NO_UNIQUE_ADDRESS`
 
@@ -7,7 +7,9 @@
 ```
 
 A portable spelling of the attribute name that gives `[[no_unique_address]]`'s semantics. It expands to
-`msvc::no_unique_address` on MSVC, whose standard spelling is layout-neutral, and to `no_unique_address` elsewhere.
+`msvc::no_unique_address` wherever the compiler has that spelling, as MSVC and clang-cl do on an MSVC target, where the
+standard spelling is layout-neutral, and to `no_unique_address` elsewhere. It is written inside the brackets, as
+`[[XSTD_NO_UNIQUE_ADDRESS]]`.
 
 ### Notes
 
@@ -37,5 +39,5 @@ Output:
 
 | Entity | Relation |
 | :----- | :------- |
-| [`empty_member_type`](empty_member_type.md) | the empty type such a member usually has |
+| [`empty_member_type`](../type_traits/empty_member_type.md) | the empty type such a member usually has |
 | [`[[no_unique_address]]`](https://en.cppreference.com/w/cpp/language/attributes/no_unique_address) | the standard attribute it spells |

@@ -113,10 +113,19 @@ for ABI reasons and puts the semantics behind `[[msvc::no_unique_address]]`. The
 macro expands to the token, not to the brackets, so it reads as an attribute at
 the point of use.
 
-`XSTD_ALWAYS_INLINE` is a macro for the same reason, and in its own umbrella because no standard header declares
-attributes. Every compiler may ignore an attribute it does not recognize, but each reports it: MSVC as C5030, GCC under
-`-Wattributes` and Clang under `-Wunknown-attributes`, so a build with warnings as errors fails on whichever spelling it
-does not know. Writing both, `[[gnu::always_inline, msvc::forceinline]]`, fails on all three.
+`XSTD_ALWAYS_INLINE` is a macro for the same reason. Every compiler may ignore an attribute it does not recognize, but
+each reports it: MSVC as C5030, GCC under `-Wattributes` and Clang under `-Wunknown-attributes`, so a build with
+warnings as errors fails on whichever spelling it does not know.
+Writing both, `[[gnu::always_inline, msvc::forceinline]]`, fails on all three.
+
+Both live in `<xstd/misc/attributes.hpp>`, because no standard header declares attributes, and both pick their
+spelling by asking `__has_cpp_attribute` rather than by testing `_MSC_VER`. The two part on clang-cl. On an MSVC
+target Clang follows MSVC's layout, ignoring the standard `no_unique_address` and honouring
+`msvc::no_unique_address`, so clang-cl must take the vendor spelling; but it knows `gnu::always_inline` everywhere,
+so for inlining it need not. Each macro therefore asks for the spelling whose presence settles the choice:
+`msvc::no_unique_address`, which only an MSVC target reports, and `gnu::always_inline`, which every compiler but
+MSVC reports. Asking for `msvc::forceinline` instead would not do: Clang 23 reports it on every target, and ignores
+it with a warning off MSVC.
 
 ### `to_underlying`
 

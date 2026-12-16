@@ -3,8 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
+#include <xstd/misc/attributes/no_unique_address.hpp>  // XSTD_NO_UNIQUE_ADDRESS
 #include <xstd/misc/type_traits/empty_member_type.hpp> // empty_member_type
-#include <xstd/misc/type_traits/no_unique_address.hpp> // XSTD_NO_UNIQUE_ADDRESS
 #include <test/constexpr_check.hpp>                    // XSTD_CONSTEXPR_CHECK
 #include <boost/test/unit_test.hpp>                    // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE
 #include <compare>                                     // strong_ordering

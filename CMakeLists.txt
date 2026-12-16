@@ -6,7 +6,7 @@
 cmake_minimum_required(VERSION 3.30)
 project(
     xstd-misc
-    VERSION 0.2.3
+    VERSION 0.3.0
     DESCRIPTION "Miscellaneous extensions to the C++ Standard Library"
     # Spelled out: project()'s own arguments expand before it sets PROJECT_NAME, so ${PROJECT_NAME} here is empty.
     HOMEPAGE_URL "https://github.com/rhalbersma/xstd-misc"
@@ -50,6 +50,7 @@ target_sources(
         include/xstd/misc.hpp
         include/xstd/misc/attributes.hpp
         include/xstd/misc/attributes/always_inline.hpp
+        include/xstd/misc/attributes/no_unique_address.hpp
         include/xstd/misc/concepts.hpp
         include/xstd/misc/concepts/container_compatible_range.hpp
         include/xstd/misc/concepts/hash_algorithm.hpp
@@ -59,7 +60,6 @@ target_sources(
         include/xstd/misc/concepts/proxy_semi_reference.hpp
         include/xstd/misc/concepts/simple_allocator.hpp
         include/xstd/misc/concepts/specialization_of.hpp
-        include/xstd/misc/detail/always_inline.hpp
         include/xstd/misc/detail/empty_member_type.hpp
         include/xstd/misc/detail/hash2_algorithms_fwd.hpp
         include/xstd/misc/detail/hash_algorithm.hpp
@@ -86,7 +86,6 @@ target_sources(
         include/xstd/misc/type_traits/empty_member_type.hpp
         include/xstd/misc/type_traits/hash_algorithm_is_avalanching.hpp
         include/xstd/misc/type_traits/is_specialization_of.hpp
-        include/xstd/misc/type_traits/no_unique_address.hpp
         include/xstd/misc/utility.hpp
         include/xstd/misc/utility/to_underlying.hpp
 )

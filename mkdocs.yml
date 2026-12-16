@@ -29,6 +29,7 @@ nav:
     - attributes.hpp:
       - reference/attributes/index.md
       - always_inline.hpp: reference/attributes/always_inline.md
+      - no_unique_address.hpp: reference/attributes/no_unique_address.md
     - concepts.hpp:
       - reference/concepts/index.md
       - container_compatible_range.hpp: reference/concepts/container_compatible_range.md
@@ -53,7 +54,6 @@ nav:
       - empty_member_type.hpp: reference/type_traits/empty_member_type.md
       - hash_algorithm_is_avalanching.hpp: reference/type_traits/hash_algorithm_is_avalanching.md
       - is_specialization_of.hpp: reference/type_traits/is_specialization_of.md
-      - no_unique_address.hpp: reference/type_traits/no_unique_address.md
     - utility.hpp:
       - reference/utility/index.md
       - to_underlying.hpp: reference/utility/to_underlying.md
