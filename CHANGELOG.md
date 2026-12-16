@@ -4,6 +4,16 @@ Each release of xstd-misc, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## 0.2.3 (2026-12-16)
+
+- `<xstd/misc/attributes.hpp>` is new, for attribute spellings no standard header declares. `XSTD_ALWAYS_INLINE`
+  expands to `msvc::forceinline` on MSVC and to `gnu::always_inline` elsewhere, so `[[XSTD_ALWAYS_INLINE]]` builds
+  with warnings as errors on each (#144).
+- The documentation's examples print with `std::print` rather than iostreams (#143).
+- The canary runs weekly, and each public header's compile cost is budgeted (#138). libstdc++'s trunk tests run
+  weekly against the library (#142).
+- CI runs on rhalbersma/cpp-ci v0.21.2 (#145).
+
 ## 0.2.2 (2026-12-11)
 
 - `xstd::hash<long double>` builds on big-endian targets whose `long double` is IEEE binary128, such as s390x, and
