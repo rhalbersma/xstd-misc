@@ -54,6 +54,8 @@ test_dir: test/src
 adapted_dirs: >-
   vcpkg_installed/x64-linux/include
   build/vcpkg_installed/x64-linux/include
+# A pull request's test pass skips the static analyzer, most of the job's time; the weekly canary runs it in full.
+pr_test_analyzer: skip
 """
 
 [jobs.coverage]
