@@ -77,7 +77,7 @@ adds a second 32-bit leg, i686 with GCC `-m32`, where `size_t` is 32 bits and th
 `__int128`. The MSVC workflow adds a third, x86 with VS 2026 in Debug, where `size_t` is 32
 bits and 64-bit members keep their 8-byte alignment under MSVC's own ABI.
 
-The GCC, Clang with libc++ and MSVC workflows each add a `std_test_suites` leg, on the stable rung in Debug, that runs
+The GCC, Clang with libc++ and MSVC workflows each add a `std_test_suites` leg, on the development rung in Debug, that runs
 the standard libraries' own tests of the entities with a counterpart: see
 [Standard library test suites](#standard-library-test-suites).
 
@@ -289,18 +289,18 @@ build/mkdocs/bin/mkdocs serve --strict
 
 libc++, libstdc++ and the MSVC STL each test their `to_underlying` and their hashes against the same paragraphs this
 library's tests are written to. With `-DXSTD_MISC_BUILD_STD_TEST_SUITES=ON`, [`test/std-test-suite/`](test/std-test-suite/)
-fetches those tests at the stable rung's tags, through cpp-ci's `std_test_suite` module at the commit the workflows pin,
+fetches those tests at the trunk commits the development rung pins, through cpp-ci's `std_test_suite` module at the commit the workflows pin,
 rewrites them onto `xstd::to_underlying` and `xstd::hash`, and registers each as a CTest test labelled
 `std-test-suite`. [`mapping.toml`](test/std-test-suite/mapping.toml) holds what is taken, how it is rewritten, and each
 departure with the reason for it. The `std_test_suites` jobs of the GCC, Clang with libc++ and MSVC workflows build them on
-every pull request, on the stable rung in Debug, since what is under test is the mapping rather than the compiler; MSVC
+every pull request, on the development rung in Debug, each on its own library's trunk; MSVC
 builds the MSVC STL's alone, the other two needing a GCC- or Clang-style driver.
 
-| Suite | Tag | Tests | Under GCC 15 | Under Clang 22 with libc++ |
+| Suite | Trunk | Tests | Under GCC trunk | Under Clang trunk with libc++ |
 | :---- | :-- | :---- | :----------- | :------------------------- |
-| libc++ | `llvmorg-22.1.8` | `to_underlying`, and the hash of every key the standard specializes `std::hash` for | 28 run, 2 expected not to compile | 28 run, 4 tests of diagnostics, 2 expected not to compile |
-| libstdc++ | `releases/gcc-15.3.0` | `to_underlying`, the hash of every key the standard specializes `std::hash` for, and its distribution | 22 run, 7 compiled only, 3 expected not to compile | skipped: its support headers include libstdc++'s internal ones, such as `<bits/c++config.h>` |
-| MSVC STL | `vs-2022-17.14` | `to_underlying`, and the hashes of strings, floating-point values, `shared_ptr<T[]>` and `coroutine_handle` | 5 run, 1 expected not to compile | the same |
+| libc++ | `llvm-project` | `to_underlying`, and the hash of every key the standard specializes `std::hash` for | 28 run, 2 expected not to compile | 28 run, 4 tests of diagnostics, 2 expected not to compile |
+| libstdc++ | `gcc` | `to_underlying`, the hash of every key the standard specializes `std::hash` for, and its distribution | 22 run, 7 compiled only, 3 expected not to compile | skipped: its support headers include libstdc++'s internal ones, such as `<bits/c++config.h>` |
+| MSVC STL | `STL` | `to_underlying`, and the hashes of strings, floating-point values, `shared_ptr<T[]>` and `coroutine_handle` | 5 run, 1 expected not to compile | the same |
 
 The departures are of three kinds, and `mapping.toml` names each one with the line it drops or the test it expects to
 fail:
