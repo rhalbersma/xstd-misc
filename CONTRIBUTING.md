@@ -90,7 +90,7 @@ The library itself needs no dependency. Its opt-in hashing headers need the head
 | Tool | Needed for | Notes |
 | :--- | :--------- | :---- |
 | A conforming C++20 compiler | everything | Same requirement as the library; see the table in [README.md](README.md) for the versions under CI |
-| [CMake](https://cmake.org/) 3.30+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Noble's is 3.28; `setup-toolchain.sh` installs Kitware's from its apt archive |
+| [CMake](https://cmake.org/) 3.28+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Noble's suffices; `setup-toolchain.sh` installs the newer one CI builds with, from Kitware's apt archive |
 | [Boost.Test](https://www.boost.org/doc/libs/latest/libs/test/) 1.70+ | the unit tests under `test/src/` | The floor the CMake project asks for, shared with the other xstd repositories; declared in the checked-in [`vcpkg.json`](vcpkg.json) manifest, the `*-vcpkg` presets pick it up from a `VCPKG_ROOT`-configured vcpkg, or install it with your system package manager |
 | [Boost.Unordered](https://www.boost.org/doc/libs/latest/libs/unordered/) | the tests running `xstd::hasher` in an open-addressing container | Found quietly: without it those tests compile to a placeholder, so CI installs it through the [`vcpkg.json`](vcpkg.json) `test` feature |
 | [gcovr](https://gcovr.com/) | reproducing the coverage gate | `setup-toolchain.sh` installs the coverage job's version, hash-pinned in cpp-ci's `install-gcovr` action |
@@ -109,7 +109,7 @@ The test tree mirrors the header tree, and `test/CMakeLists.txt` fails configura
 ## Getting a toolchain
 
 Ubuntu 24.04 ships GCC 13, clang 18, CMake 3.28 and Boost 1.83, and none of them is what CI builds with: GCC 13
-rejects `-std=c++2c`, `CMakeLists.txt` asks for CMake 3.30, clang-format before 22 reads `{ a * b }` in a
+rejects `-std=c++2c`, clang-format before 22 reads `{ a * b }` in a
 requires-expression as a pointer declaration, so it calls files dirty that are clean against
 [`.clang-format`](.clang-format), and Boost 1.83 has no Boost.Hash2, which the library itself needs.
 [`tools/setup-toolchain.sh`](tools/setup-toolchain.sh) brings a container as close to the GitHub Actions ladders as
@@ -121,7 +121,7 @@ this repository's own:
 - GCC 15 and 16 from the Ubuntu toolchain PPA, and the GCC trunk snapshot the development rung uses, as `g++-17`;
 - clang 22, 23 and trunk, as `clang++-24`, each with its clang-tidy, and clang-format 22 and libc++ 22, from apt.llvm.org;
 - GCC 15's 32-bit multilib, for the i686 leg;
-- CMake from Kitware's apt archive, Ubuntu's own being older than the 3.30 `CMakeLists.txt` requires;
+- CMake from Kitware's apt archive, the release CI builds with;
 - the coverage job's gcovr, from PyPI, pinned by hash;
 - actionlint at the release the actionlint job installs, and vcpkg at the commit CI's jobs check out, for
   `CI_LOCAL_DEPS=vcpkg`;
