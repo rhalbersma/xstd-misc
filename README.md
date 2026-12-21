@@ -83,7 +83,7 @@ CheckOptions:
 ## Requirements
 
 - A conforming [C++20](https://wg21.link/N4861) compiler
-- CMake 3.30 or later when using the supplied CMake project
+- CMake 3.28 or later when using the supplied CMake project
 - [Boost.Hash2](https://www.boost.org/doc/libs/latest/libs/hash2/) 1.89 or later, the first with `xxh3_128`, header-only,
   only where an opt-in hashing header is included, and a `Boost::hash2` the consumer links itself
 

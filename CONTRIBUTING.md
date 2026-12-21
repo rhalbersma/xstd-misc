@@ -77,7 +77,7 @@ adds a second 32-bit leg, i686 with GCC `-m32`, where `size_t` is 32 bits and th
 `__int128`. The MSVC workflow adds a third, x86 with VS 2026 in Debug, where `size_t` is 32
 bits and 64-bit members keep their 8-byte alignment under MSVC's own ABI.
 
-The GCC, Clang with libc++ and MSVC workflows each add a `std_test_suites` leg, on the stable rung in Debug, that runs
+The GCC, Clang with libc++ and MSVC workflows each add a `std_test_suites` leg, on the development rung in Debug, that runs
 the standard libraries' own tests of the entities with a counterpart: see
 [Standard library test suites](#standard-library-test-suites).
 
@@ -90,7 +90,7 @@ The library itself needs no dependency. Its opt-in hashing headers need the head
 | Tool | Needed for | Notes |
 | :--- | :--------- | :---- |
 | A conforming C++20 compiler | everything | Same requirement as the library; see the table in [README.md](README.md) for the versions under CI |
-| [CMake](https://cmake.org/) 3.30+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Noble's is 3.28; `setup-toolchain.sh` installs Kitware's from its apt archive |
+| [CMake](https://cmake.org/) 3.28+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Noble's suffices; `setup-toolchain.sh` installs the newer one CI builds with, from Kitware's apt archive |
 | [Boost.Test](https://www.boost.org/doc/libs/latest/libs/test/) 1.70+ | the unit tests under `test/src/` | The floor the CMake project asks for, shared with the other xstd repositories; declared in the checked-in [`vcpkg.json`](vcpkg.json) manifest, the `*-vcpkg` presets pick it up from a `VCPKG_ROOT`-configured vcpkg, or install it with your system package manager |
 | [Boost.Unordered](https://www.boost.org/doc/libs/latest/libs/unordered/) | the tests running `xstd::hasher` in an open-addressing container | Found quietly: without it those tests compile to a placeholder, so CI installs it through the [`vcpkg.json`](vcpkg.json) `test` feature |
 | [gcovr](https://gcovr.com/) | reproducing the coverage gate | `setup-toolchain.sh` installs the coverage job's version, hash-pinned in cpp-ci's `install-gcovr` action |
@@ -109,7 +109,7 @@ The test tree mirrors the header tree, and `test/CMakeLists.txt` fails configura
 ## Getting a toolchain
 
 Ubuntu 24.04 ships GCC 13, clang 18, CMake 3.28 and Boost 1.83, and none of them is what CI builds with: GCC 13
-rejects `-std=c++2c`, `CMakeLists.txt` asks for CMake 3.30, clang-format before 22 reads `{ a * b }` in a
+rejects `-std=c++2c`, clang-format before 22 reads `{ a * b }` in a
 requires-expression as a pointer declaration, so it calls files dirty that are clean against
 [`.clang-format`](.clang-format), and Boost 1.83 has no Boost.Hash2, which the library itself needs.
 [`tools/setup-toolchain.sh`](tools/setup-toolchain.sh) brings a container as close to the GitHub Actions ladders as
@@ -121,7 +121,7 @@ this repository's own:
 - GCC 15 and 16 from the Ubuntu toolchain PPA, and the GCC trunk snapshot the development rung uses, as `g++-17`;
 - clang 22, 23 and trunk, as `clang++-24`, each with its clang-tidy, and clang-format 22 and libc++ 22, from apt.llvm.org;
 - GCC 15's 32-bit multilib, for the i686 leg;
-- CMake from Kitware's apt archive, Ubuntu's own being older than the 3.30 `CMakeLists.txt` requires;
+- CMake from Kitware's apt archive, the release CI builds with;
 - the coverage job's gcovr, from PyPI, pinned by hash;
 - actionlint at the release the actionlint job installs, and vcpkg at the commit CI's jobs check out, for
   `CI_LOCAL_DEPS=vcpkg`;
@@ -289,18 +289,18 @@ build/mkdocs/bin/mkdocs serve --strict
 
 libc++, libstdc++ and the MSVC STL each test their `to_underlying` and their hashes against the same paragraphs this
 library's tests are written to. With `-DXSTD_MISC_BUILD_STD_TEST_SUITES=ON`, [`test/std-test-suite/`](test/std-test-suite/)
-fetches those tests at the stable rung's tags, through cpp-ci's `std_test_suite` module at the commit the workflows pin,
+fetches those tests at the trunk commits the development rung pins, through cpp-ci's `std_test_suite` module at the commit the workflows pin,
 rewrites them onto `xstd::to_underlying` and `xstd::hash`, and registers each as a CTest test labelled
 `std-test-suite`. [`mapping.toml`](test/std-test-suite/mapping.toml) holds what is taken, how it is rewritten, and each
 departure with the reason for it. The `std_test_suites` jobs of the GCC, Clang with libc++ and MSVC workflows build them on
-every pull request, on the stable rung in Debug, since what is under test is the mapping rather than the compiler; MSVC
+every pull request, on the development rung in Debug, each on its own library's trunk; MSVC
 builds the MSVC STL's alone, the other two needing a GCC- or Clang-style driver.
 
-| Suite | Tag | Tests | Under GCC 15 | Under Clang 22 with libc++ |
+| Suite | Trunk | Tests | Under GCC trunk | Under Clang trunk with libc++ |
 | :---- | :-- | :---- | :----------- | :------------------------- |
-| libc++ | `llvmorg-22.1.8` | `to_underlying`, and the hash of every key the standard specializes `std::hash` for | 28 run, 2 expected not to compile | 28 run, 4 tests of diagnostics, 2 expected not to compile |
-| libstdc++ | `releases/gcc-15.3.0` | `to_underlying`, the hash of every key the standard specializes `std::hash` for, and its distribution | 22 run, 7 compiled only, 3 expected not to compile | skipped: its support headers include libstdc++'s internal ones, such as `<bits/c++config.h>` |
-| MSVC STL | `vs-2022-17.14` | `to_underlying`, and the hashes of strings, floating-point values, `shared_ptr<T[]>` and `coroutine_handle` | 5 run, 1 expected not to compile | the same |
+| libc++ | `llvm-project` | `to_underlying`, and the hash of every key the standard specializes `std::hash` for | 28 run, 2 expected not to compile | 28 run, 4 tests of diagnostics, 2 expected not to compile |
+| libstdc++ | `gcc` | `to_underlying`, the hash of every key the standard specializes `std::hash` for, and its distribution | 22 run, 7 compiled only, 3 expected not to compile | skipped: its support headers include libstdc++'s internal ones, such as `<bits/c++config.h>` |
+| MSVC STL | `STL` | `to_underlying`, and the hashes of strings, floating-point values, `shared_ptr<T[]>` and `coroutine_handle` | 5 run, 1 expected not to compile | the same |
 
 The departures are of three kinds, and `mapping.toml` names each one with the line it drops or the test it expects to
 fail:
@@ -331,10 +331,6 @@ cmake -S . -B build/suites -G Ninja -DCMAKE_CXX_COMPILER=g++-15 -DXSTD_MISC_BUIL
 cmake --build build/suites --target std-test-suite-libcxx std-test-suite-libstdcxx std-test-suite-msvc-stl
 ctest --test-dir build/suites -L std-test-suite
 ```
-
-The [Test-suite trunk workflow](.github/workflows/std-test-suite-trunk.yml) runs libstdc++'s at GCC trunk weekly, with
-`-DXSTD_MISC_STD_TEST_SUITE_RUNG=development`, against the same mapping, as an early warning of what the next release's
-tests change; it reports an entry trunk has edited rather than failing configuration, and is no gate.
 
 ## Mutation tests
 
