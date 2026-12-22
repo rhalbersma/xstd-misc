@@ -11,7 +11,7 @@
 #include <iterator>                                       // next
 #include <string_view>                                    // string_view
 
-namespace xstd::detail {
+namespace xstd::misc::detail {
 
 // The one specification a hex formatter takes: x or nothing for lowercase digits, X for uppercase ones.
 class hex_spec
@@ -40,6 +40,6 @@ public:
         }
 };
 
-} // namespace xstd::detail
+} // namespace xstd::misc::detail
 
 #endif // XSTD_MISC_FORMAT_DETAIL_HEX_SPEC_HPP

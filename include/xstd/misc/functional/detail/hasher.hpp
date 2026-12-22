@@ -15,7 +15,7 @@
 #include <cstdint>                                            // uint32_t, uint64_t
 #include <type_traits>                                        // bool_constant, conditional_t
 
-namespace xstd::detail {
+namespace xstd::misc::detail {
 
 // A seeded prototype of H, copied on each call so that every key is appended from the same state.
 template<hash_algorithm H, class Flavor>
@@ -89,6 +89,6 @@ public:
 template<hash_algorithm H64, hash_algorithm H32>
 using native_hash_algorithm_t = std::conditional_t<sizeof(std::size_t) <= sizeof(std::uint32_t), H32, H64>;
 
-} // namespace xstd::detail
+} // namespace xstd::misc::detail
 
 #endif // XSTD_MISC_FUNCTIONAL_DETAIL_HASHER_HPP

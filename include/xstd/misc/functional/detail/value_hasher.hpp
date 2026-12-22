@@ -12,7 +12,7 @@
 #include <cstdint>                                // uint64_t
 #include <type_traits>                            // bool_constant, false_type, is_constructible_v, is_invocable_v, is_nothrow_copy_constructible_v, is_nothrow_invocable_v
 
-namespace xstd::detail {
+namespace xstd::misc::detail {
 
 template<class ValueHash>
 struct value_hash_is_avalanching : std::false_type
@@ -74,6 +74,6 @@ public:
         }
 };
 
-} // namespace xstd::detail
+} // namespace xstd::misc::detail
 
 #endif // XSTD_MISC_FUNCTIONAL_DETAIL_VALUE_HASHER_HPP

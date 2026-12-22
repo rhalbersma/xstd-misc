@@ -32,7 +32,7 @@
 #include <text_encoding> // IWYU pragma: keep; text_encoding
 #endif
 
-namespace xstd::detail {
+namespace xstd::misc::detail {
 
 // Hash2's own algorithms, none of which throws from its constructors, update or result, though none says noexcept.
 template<class H>
@@ -162,6 +162,6 @@ struct is_nothrow_key<std::basic_stacktrace<Allocator>> : std::true_type
 template<class H, class T>
 inline constexpr auto is_nothrow_hash_v = is_hash2_algorithm_v<H> and is_nothrow_key_v<T>;
 
-} // namespace xstd::detail
+} // namespace xstd::misc::detail
 
 #endif // XSTD_MISC_FUNCTIONAL_DETAIL_NOTHROW_HASH_HPP
