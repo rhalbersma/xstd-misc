@@ -42,7 +42,7 @@
 #define XSTD_MISC_DETAIL_HAS_TIME_ZONES
 #endif
 
-namespace xstd::detail {
+namespace xstd::misc::detail {
 
 // The integers Hash2 has no write for, each paired with the unsigned integer as wide as its object.
 template<class T>
@@ -108,7 +108,7 @@ constexpr auto append_key(Hash& h, Flavor const& f, T const& v)
         }
 }
 
-} // namespace xstd::detail
+} // namespace xstd::misc::detail
 
 // Each key the standard specializes std::hash for and Boost.Hash2 does not hash appends the state its operator== reads.
 namespace boost::hash2 {

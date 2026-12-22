@@ -14,7 +14,7 @@
 #include <string_view> // string_view
 #endif
 
-namespace xstd::detail {
+namespace xstd::misc::detail {
 
 // Throws where exceptions are on; under -fno-exceptions, writes what() to stderr and aborts, as libstdc++ does.
 [[noreturn]] inline auto throw_format_error(char const* what)
@@ -34,6 +34,6 @@ namespace xstd::detail {
 #endif
 }
 
-} // namespace xstd::detail
+} // namespace xstd::misc::detail
 
 #endif // XSTD_MISC_FORMAT_DETAIL_THROW_FORMAT_ERROR_HPP
