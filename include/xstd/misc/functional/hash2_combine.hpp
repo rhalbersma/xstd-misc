@@ -22,8 +22,8 @@ class hash2_combine
         static constexpr auto word_size = sizeof(std::uint64_t);
         static constexpr auto byte_bits = 8U;
 
+        std::uint64_t m_tail    = 0; // the bytes since the last whole word; first, so that a 32-bit size_t needs no padding
         std::size_t m_seed      = 0;
-        std::uint64_t m_tail    = 0; // the bytes since the last whole word
         std::size_t m_tail_size = 0;
 
 public:
