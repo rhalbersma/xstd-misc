@@ -47,6 +47,7 @@ nav:
       - reference/functional/index.md
       - digest.hpp: reference/functional/digest.md
       - hash.hpp: reference/functional/hash.md
+      - hash2_combine.hpp: reference/functional/hash2_combine.md
     - type_traits.hpp:
       - reference/type_traits/index.md
       - conditional_data_member.hpp: reference/type_traits/conditional_data_member.md

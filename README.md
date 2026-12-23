@@ -43,7 +43,7 @@ The umbrellas are:
 | `<xstd/misc/attributes.hpp>` | `XSTD_ALWAYS_INLINE`, the vendors' spellings of an attribute that inlines a function at every call. |
 | `<xstd/misc/concepts.hpp>` | The proxy concepts, `specialization_of`, and two exposition-only concepts copied from the standard. `hash_algorithm`, a Boost.Hash2 hash algorithm, is opt-in, in `<xstd/misc/concepts/hash_algorithm.hpp>`. |
 | `<xstd/misc/format.hpp>` | A `std::formatter` that writes a Boost.Hash2 digest as hex. Opt-in. |
-| `<xstd/misc/functional.hpp>` | `hash` and `digest`: an unordered container's hash and a key's digest, from a seeded Boost.Hash2 algorithm. Opt-in. |
+| `<xstd/misc/functional.hpp>` | `hash` and `digest`: an unordered container's hash and a key's digest, from a seeded Boost.Hash2 algorithm; and `hash2_combine`, `boost::hash_combine` as such an algorithm. Opt-in. |
 | `<xstd/misc/type_traits.hpp>` | `is_specialization_of`, whether a hash algorithm avalanches, `XSTD_NO_UNIQUE_ADDRESS`, and the types that keep the place of a base or member that may be absent. |
 | `<xstd/misc/utility.hpp>` | `std::to_underlying`, extended to an enumerator in `std::integral_constant` and to a proxy reference to one. |
 

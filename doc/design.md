@@ -212,7 +212,8 @@ Boost's `hash_combine` as a standard function: it hashes each argument through `
 `size_t` and mixes the results, and promises the same value only within one execution. That
 reduces each member to a `size_t` before the next begins, the repeated step [P0029R0](https://wg21.link/P0029R0) names as what
 makes composing `std::hash` inefficient; `hash_append` feeds every member to one algorithm state
-instead, so the library has no `hash_combine`.
+instead, so the library has no such function. [`hash2_combine`](#hash2_combine) is that mixing in the
+other role, one algorithm state that `hash_append` feeds.
 
 **Where it lives.** Under `functional/`, the directory mirroring `<functional>`, which holds
 `std::hash`, beside [`digest`](#digest); the concept goes under `concepts/` and the avalanching
@@ -362,7 +363,7 @@ bytes, and several times slower from 64, while xxHash consumes the input a word 
 finalization, so its cost through `hash` is nearly flat up to 64 bytes ([measurements](measurements.md#the-cost-of-a-call)).
 There is no second alias for short
 keys: a choice between a fast default and a safe one is the misuse this rules out, and a
-caller who wants FNV-1a names `boost::hash2::fnv1a_64`. One algorithm on every platform
+caller who wants FNV-1a names `boost::hash2::fnv1a_64`, or [`hash2_combine`](#hash2_combine). One algorithm on every platform
 also makes the value one function of the key at each width of `size_t`: the 64-bit digest
 itself where `size_t` holds it, and `get_integral_result`'s multiply-high fold of that digest
 where it is 32 bits, which the tests pin with literal values. A 32-bit CPU emulates xxHash's
@@ -456,6 +457,22 @@ does not see, so there the call is not `noexcept`, and an exception propagates r
 MSVC STL do, so a `bad_alloc` there ends the program, as it would inside their own `noexcept` `hash_value`. The
 optional and indirect specializations are `noexcept` where the hash of their value is, which the standard permits
 and libc++ does. `digest` has no standard counterpart, so its call is not `noexcept`.
+
+### `hash2_combine`
+
+**The need.** A table looked up at every node of a game tree search hashes a key of a few words each time, on which
+`boost::hash_combine` took about half of xxHash's time in the search this was written for. But it takes values rather
+than bytes, so using it directly would ask every key for a second hook beside `hash_append`.
+
+**The shape.** A class that meets Boost.Hash2's requirements on a hash algorithm and combines the message a 64-bit word at
+a time. A key keeps its one hook, and `hash<T, hash2_combine>` names the choice where the table is declared. The last word
+holds the bytes left over and their number, so messages of zeros that differ in length hash apart, and a message hashes
+alike however `update` is given it. The mixing is Boost's alone.
+
+**What it does not promise.** `boost::hash_combine` works at the width of `std::size_t`, so the value differs between
+targets, and the name carries no width as `xxhash_64`'s does. It is not `constexpr`, so neither is this, and one
+`void const*` overload stands where Hash2 pairs it with a `constexpr` one for `unsigned char const*`.
+`hash_algorithm_is_avalanching` stays `false`: the claim would have to hold at both widths.
 
 ### `digest`
 

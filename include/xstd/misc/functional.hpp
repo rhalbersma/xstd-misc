@@ -6,7 +6,8 @@
 #ifndef XSTD_MISC_FUNCTIONAL_HPP
 #define XSTD_MISC_FUNCTIONAL_HPP
 
-#include <xstd/misc/functional/digest.hpp> // IWYU pragma: export; digest
-#include <xstd/misc/functional/hash.hpp>   // IWYU pragma: export; hash
+#include <xstd/misc/functional/digest.hpp>        // IWYU pragma: export; digest
+#include <xstd/misc/functional/hash.hpp>          // IWYU pragma: export; hash
+#include <xstd/misc/functional/hash2_combine.hpp> // IWYU pragma: export; hash2_combine
 
 #endif // XSTD_MISC_FUNCTIONAL_HPP
