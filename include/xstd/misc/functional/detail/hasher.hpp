@@ -11,11 +11,25 @@
 #include <xstd/misc/functional/detail/nothrow_hash.hpp>       // is_hash2_algorithm_v, is_nothrow_hash_v
 #include <xstd/misc/functional/detail/standard_keys.hpp>      // append_key
 #include <boost/hash2/get_integral_result.hpp>                // get_integral_result
+#include <concepts>                                           // unsigned_integral
 #include <cstddef>                                            // size_t
 #include <cstdint>                                            // uint32_t, uint64_t
 #include <type_traits>                                        // bool_constant, conditional_t
 
 namespace xstd::misc::detail {
+
+// The algorithm's result as Hash2 maps it to std::size_t. Hash2 returns one of that width unchanged, and so does this, as
+// its get_integral_result is not constexpr as of 1.92.
+template<hash_algorithm H>
+[[nodiscard]] constexpr auto size_t_result(H& h)
+        -> std::size_t
+{
+        if constexpr (std::unsigned_integral<typename H::result_type> and sizeof(typename H::result_type) == sizeof(std::size_t)) {
+                return static_cast<std::size_t>(h.result());
+        } else {
+                return boost::hash2::get_integral_result<std::size_t>(h);
+        }
+}
 
 // A seeded prototype of H, copied on each call so that every key is appended from the same state.
 template<hash_algorithm H, class Flavor>
@@ -65,7 +79,7 @@ public:
                 -> std::size_t
         {
                 auto h = appended(v);
-                return boost::hash2::get_integral_result<std::size_t>(h);
+                return size_t_result(h);
         }
 
         // The hash of no bytes at all, which differs from every key's, as Hash2 appends at least one byte for each.
@@ -73,7 +87,7 @@ public:
                 -> std::size_t
         {
                 auto h = m_prototype;
-                return boost::hash2::get_integral_result<std::size_t>(h);
+                return size_t_result(h);
         }
 
         // The algorithm's whole result, as wide on every target, where the call operator folds it to std::size_t.

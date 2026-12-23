@@ -147,8 +147,9 @@ specialization takes `const optional<T>&` and the indirect one `const indirect<T
 - *Remarks:* It is unconstrained: Hash2 declares `hash_append` for every type, so a constraint would admit keys it
   then rejects, such as `weak_ptr`. A string or view with other traits is the exception, which (5) and (6) leave
   undefined.
-- *Remarks:* As of Boost.Hash2 1.92 a call is not a constant expression, since
-  [`get_integral_result`](https://www.boost.org/doc/libs/latest/libs/hash2/doc/html/hash2.html#ref_get_integral_result) is not `constexpr`.
+- *Remarks:* A call is a constant expression where the key's `hash_append` is one and `hash_type::result_type` is an
+  unsigned integer as wide as `size_t`, as `xxhash_64`'s is on a 64-bit target. No other call is as of Boost.Hash2 1.92,
+  since [`get_integral_result`](https://www.boost.org/doc/libs/latest/libs/hash2/doc/html/hash2.html#ref_get_integral_result) is not `constexpr`.
 
 ### Notes
 

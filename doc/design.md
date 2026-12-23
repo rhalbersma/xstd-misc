@@ -440,10 +440,12 @@ Hash2 algorithm, and SMHasher3's Avalanche test agrees with it for all 28
 
 **`constexpr`, `noexcept`.** All three constructors and the call operator are `constexpr`.
 The constructors are constant expressions for every algorithm outside `legacy/`, which the
-tests assert. The call operator is not yet one for any algorithm: Hash2's
-`get_integral_result` is not `constexpr` as of 1.92.
-The specifier costs nothing in a template and takes effect as soon as Hash2's does;
-reimplementing the fold here to evaluate it now would fork Hash2's mapping, which a hasher
+tests assert. The call operator is one where the algorithm's result is as wide as `std::size_t`, as
+the default's is on a 64-bit target: Hash2 maps such a result to itself, so the call returns it
+directly, and the tests check that Hash2's `get_integral_result` returns the same. Every other width
+goes through that function, which is not `constexpr` as of 1.92. The specifier costs nothing in a
+template and takes effect there as soon as Hash2's does; reimplementing the fold here to evaluate it
+now would fork a mapping that is not the identity, which a hasher
 built on Hash2 must not. The call is `noexcept` where [[unord.hash]](https://eel.is/c++draft/unord.hash)/3 makes
 `std::hash`'s call `noexcept`, which is for every key the standard hashes but those whose clause says otherwise
 (`optional`, `variant`, `unique_ptr`, `duration`, `time_point`, `zoned_time` and `indirect`), and only under one of
