@@ -19,7 +19,7 @@
 #include <bit>                                                     // bit_cast, endian, has_single_bit
 #include <bitset>                                                  // bitset
 #include <chrono>                                                  // Friday, October, Sunday, last, seconds, sys_seconds, weekday, year_month_day
-#include <concepts>                                                // same_as
+#include <concepts>                                                // same_as, unsigned_integral
 #include <coroutine>                                               // coroutine_handle, noop_coroutine
 #include <cstddef>                                                 // size_t
 #include <cstdint>                                                 // int32_t, int64_t, uint32_t, uint64_t
@@ -356,7 +356,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(SeedsChangeTheResult, H, test::algorithms)
         BOOST_CHECK_NE(keyed, seeded);
 }
 
-// Each constructor is a constant expression; the call is not, as Hash2 1.92 has no constexpr get_integral_result.
+// Each constructor is a constant expression.
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsConstructibleInConstantExpressions, H, test::constexpr_algorithms)
 {
         [[maybe_unused]] constexpr auto unseeded = xstd::hash<int, H>();
@@ -364,6 +364,19 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(IsConstructibleInConstantExpressions, H, test::con
         [[maybe_unused]] constexpr auto keyed    = xstd::hash<int, H>(key.data(), key.size());
 
         BOOST_CHECK(true); // silence Boost.Test's "test case did not check any assertions"
+}
+
+// So is the call, where the algorithm's result is as wide as std::size_t; Hash2 1.92 folds any other only at run time.
+BOOST_AUTO_TEST_CASE_TEMPLATE(IsCallableInConstantExpressionsAtTheWidthOfSizeT, H, test::constexpr_algorithms)
+{
+        if constexpr (std::unsigned_integral<typename H::result_type> and sizeof(typename H::result_type) == sizeof(std::size_t)) {
+                constexpr auto unseeded = xstd::hash<int, H>()(42);
+                constexpr auto seeded   = xstd::hash<int, H>(seed)(42);
+                BOOST_CHECK_EQUAL(unseeded, hash2_of(H(), 42));
+                BOOST_CHECK_EQUAL(seeded, hash2_of(H(seed), 42));
+        } else {
+                BOOST_CHECK(true); // silence Boost.Test's "test case did not check any assertions"
+        }
 }
 
 // Hash2's advice for keys an adversary chooses: SipHash, seeded per container.
