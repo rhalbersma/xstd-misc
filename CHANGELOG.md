@@ -4,10 +4,37 @@ Each release of xstd-misc, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
-## Unreleased
+## 0.5.1 (unreleased)
 
+- **Breaking:** CMake 4.2 is the oldest version that configures the project, in place of 3.28, as in every sibling
+  library.
+- `project(VERSION)` matches the tag again: 0.4.0, 0.4.1 and 0.5.0 all called themselves 0.3.0, so `find_package` took
+  them for that version.
+- CI runs on rhalbersma/cpp-ci v0.26.0, whose GCC and libstdc++ legs build in a `debian:testing` container.
+
+## 0.5.0 (2026-12-24)
+
+- `xstd::hash2_combine` is new, in `<xstd/misc/functional/hash2_combine.hpp>`: `boost::hash_combine` as a Boost.Hash2
+  algorithm, which hashes the few words of a small key in about half of xxHash's time. Its value differs with the width
+  of `std::size_t` (#153).
+- `xstd::hash2_zobrist` is new, in `<xstd/misc/functional/hash2_zobrist.hpp>`: Zobrist hashing as a Boost.Hash2
+  algorithm. The hash of two messages' xor is the xor of their hashes, so the hash of a change updates the hash of what
+  it changed (#153).
 - `<xstd/misc/attributes/indeterminate.hpp>` is new: `[[XSTD_INDETERMINATE]]` is C++26's `[[indeterminate]]` where the
-  compiler has it, and an empty attribute list elsewhere.
+  compiler has it, and an empty attribute list elsewhere (#154).
+- `xstd::hash` can be called in constant expressions where the algorithm's result is as wide as `std::size_t` (#152).
+- The library's private names moved to `xstd::misc::detail` (#151).
+
+## 0.4.1 (2026-12-21)
+
+The library is unchanged. CMake 3.28 is the oldest version that configures it, in place of 3.30, and CI runs on
+rhalbersma/cpp-ci v0.25.0
+(#150).
+
+## 0.4.0 (2026-12-21)
+
+The library is unchanged: CI checks the layering of nested folders (#147), and the contributors' notes state the order
+of members, constructor parameters and accessors (#148) and the CI queue (#149).
 
 ## 0.3.0 (2026-12-16)
 
