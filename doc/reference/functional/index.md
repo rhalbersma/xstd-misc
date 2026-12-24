@@ -12,6 +12,10 @@ namespace xstd {
     class digest;
   template<class CharT, class Traits, class Allocator, hash_algorithm H, class Flavor>
     class digest<basic_string<CharT, Traits, Allocator>, H, Flavor>;
+  class hash2_combine;
+  template<size_t NumWords>
+      requires (NumWords > 0)
+    class hash2_zobrist;
 }
 ```
 
@@ -19,6 +23,8 @@ namespace xstd {
 | :----- | :------- |
 | [`<xstd/misc/functional/digest.hpp>`](digest.md) | `digest` |
 | [`<xstd/misc/functional/hash.hpp>`](hash.md) | `hash` |
+| [`<xstd/misc/functional/hash2_combine.hpp>`](hash2_combine.md) | `hash2_combine` |
+| [`<xstd/misc/functional/hash2_zobrist.hpp>`](hash2_zobrist.md) | `hash2_zobrist` |
 
 Every header here uses Boost.Hash2, so `<xstd/misc.hpp>` leaves this group out: include it and link `Boost::hash2`.
 

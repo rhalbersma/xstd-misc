@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/misc/functional.hpp> // digest, hash
+#include <xstd/misc/functional.hpp> // digest, hash, hash2_combine
 #include <boost/hash2/flavor.hpp>   // default_flavor
 #include <boost/hash2/fnv1a.hpp>    // fnv1a_32, fnv1a_64
 #include <boost/hash2/xxhash.hpp>   // xxhash_64
@@ -24,6 +24,8 @@ BOOST_AUTO_TEST_CASE(ReExportsTheWholeDirectory)
 
         BOOST_CHECK_NE(seeded(42), unseeded(42));
         BOOST_CHECK_NE((xstd::digest<std::int64_t, boost::hash2::xxhash_64>(1)(42)), (xstd::digest<std::int64_t, boost::hash2::xxhash_64>()(42)));
+        BOOST_CHECK_NE((xstd::hash<std::int64_t, xstd::hash2_combine>(1)(42)), (xstd::hash<std::int64_t, xstd::hash2_combine>()(42)));
+        BOOST_CHECK_NE((xstd::hash<std::int64_t, xstd::hash2_zobrist<1>>(1)(42)), (xstd::hash<std::int64_t, xstd::hash2_zobrist<1>>()(42)));
 }
 
 // Where the digest is as wide as std::size_t, the hash is that digest unchanged; elsewhere Hash2 narrows or widens it.
