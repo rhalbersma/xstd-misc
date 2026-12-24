@@ -29,6 +29,7 @@ nav:
     - attributes.hpp:
       - reference/attributes/index.md
       - always_inline.hpp: reference/attributes/always_inline.md
+      - indeterminate.hpp: reference/attributes/indeterminate.md
       - no_unique_address.hpp: reference/attributes/no_unique_address.md
     - concepts.hpp:
       - reference/concepts/index.md

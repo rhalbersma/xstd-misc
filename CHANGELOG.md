@@ -4,6 +4,11 @@ Each release of xstd-misc, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
+## Unreleased
+
+- `<xstd/misc/attributes/indeterminate.hpp>` is new: `[[XSTD_INDETERMINATE]]` is C++26's `[[indeterminate]]` where the
+  compiler has it, and an empty attribute list elsewhere.
+
 ## 0.3.0 (2026-12-16)
 
 ### `<xstd/misc/attributes.hpp>`

@@ -7,6 +7,7 @@
 #define XSTD_MISC_ATTRIBUTES_HPP
 
 #include <xstd/misc/attributes/always_inline.hpp>     // IWYU pragma: export; XSTD_ALWAYS_INLINE
+#include <xstd/misc/attributes/indeterminate.hpp>     // IWYU pragma: export; XSTD_INDETERMINATE
 #include <xstd/misc/attributes/no_unique_address.hpp> // IWYU pragma: export; XSTD_NO_UNIQUE_ADDRESS
 
 #endif // XSTD_MISC_ATTRIBUTES_HPP

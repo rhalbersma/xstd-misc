@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/misc/attributes.hpp> // XSTD_ALWAYS_INLINE, XSTD_NO_UNIQUE_ADDRESS
+#include <xstd/misc/attributes.hpp> // XSTD_ALWAYS_INLINE, XSTD_INDETERMINATE, XSTD_NO_UNIQUE_ADDRESS
 #include <boost/test/unit_test.hpp> // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END
 
 BOOST_AUTO_TEST_SUITE(Misc)
@@ -29,7 +29,9 @@ BOOST_AUTO_TEST_CASE(ReExportsTheWholeDirectory)
 {
         static_assert(twice(21) == 42);
         static_assert(sizeof(storage) == sizeof(int));
-        BOOST_CHECK(true);
+        [[XSTD_INDETERMINATE]] storage s;
+        s.payload = twice(21);
+        BOOST_CHECK_EQUAL(s.payload, 42);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

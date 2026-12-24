@@ -40,7 +40,7 @@ The umbrellas are:
 
 | Header | Description |
 | :----- | :---------- |
-| `<xstd/misc/attributes.hpp>` | `XSTD_ALWAYS_INLINE`, the vendors' spellings of an attribute that inlines a function at every call. |
+| `<xstd/misc/attributes.hpp>` | `XSTD_ALWAYS_INLINE`, the vendors' spellings of an attribute that inlines a function at every call, and `XSTD_INDETERMINATE`, C++26's `[[indeterminate]]` where the compiler has it. |
 | `<xstd/misc/concepts.hpp>` | The proxy concepts, `specialization_of`, and two exposition-only concepts copied from the standard. `hash_algorithm`, a Boost.Hash2 hash algorithm, is opt-in, in `<xstd/misc/concepts/hash_algorithm.hpp>`. |
 | `<xstd/misc/format.hpp>` | A `std::formatter` that writes a Boost.Hash2 digest as hex. Opt-in. |
 | `<xstd/misc/functional.hpp>` | `hash` and `digest`: an unordered container's hash and a key's digest, from a seeded Boost.Hash2 algorithm; and two such algorithms, `hash2_combine` for `boost::hash_combine` and `hash2_zobrist` for Zobrist hashing. Opt-in. |

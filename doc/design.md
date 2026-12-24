@@ -127,6 +127,12 @@ so for inlining it need not. Each macro therefore asks for the spelling whose pr
 MSVC reports. Asking for `msvc::forceinline` instead would not do: Clang 23 reports it on every target, and ignores
 it with a warning off MSVC.
 
+`XSTD_INDETERMINATE` is there for the same warning. C++26 gives an automatic variable declared without an initializer
+an erroneous value rather than an indeterminate one, and GCC writes that value over the whole object, a container's
+unused storage included. `[[indeterminate]]` opts a variable out, but a compiler that does not know it reports it,
+so the macro is empty there, and `[[XSTD_INDETERMINATE]]` an attribute list without attributes. It is the one macro
+that tests a compiler's version: GCC 16 honours the attribute while `__has_cpp_attribute(indeterminate)` is 0.
+
 ### `to_underlying`
 
 Inspired by Item 10 of Scott Meyers' [*Effective Modern C++*](https://www.oreilly.com/library/view/effective-modern-c/9781491908419/)

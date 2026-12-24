@@ -50,6 +50,7 @@ target_sources(
         include/xstd/misc.hpp
         include/xstd/misc/attributes.hpp
         include/xstd/misc/attributes/always_inline.hpp
+        include/xstd/misc/attributes/indeterminate.hpp
         include/xstd/misc/attributes/no_unique_address.hpp
         include/xstd/misc/concepts.hpp
         include/xstd/misc/concepts/container_compatible_range.hpp
