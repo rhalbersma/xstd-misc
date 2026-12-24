@@ -474,6 +474,25 @@ targets, and the name carries no width as `xxhash_64`'s does. It is not `constex
 `void const*` overload stands where Hash2 pairs it with a `constexpr` one for `unsigned char const*`.
 `hash_algorithm_is_avalanching` stays `false`: the claim would have to hold at both widths.
 
+### `hash2_zobrist`
+
+**The need.** A game tree search hashes each state it reaches, and a move changes a few bits of a state. The larger the
+state, the more of its hash is spent on what did not change. Zobrist hashing gives every bit a random key and xors the
+keys of the bits set, so the hash of a state's change turns the hash before a move into the hash after it.
+
+**The shape.** A hash algorithm like any other, so the change is hashed by the state's own `hash_append`: a change laid
+out as a state is one more value of its type. A bit is known by its place in the message, and its key is xxHash's value
+of that place, computed at compile time, so there is no table to fill at startup and no random engine to agree on. The
+template argument bounds a message's length, and only the table's size depends on it.
+
+**What seeds and results do.** A seed is where the xor starts, so the law holds from any seed, provided the change is
+hashed from none. The first `result()` is the xor itself, on which the law rests; later ones step through a sequence, as
+Boost.Hash2 asks.
+
+**What it does not promise.** Zero bytes add nothing to the xor, so a key of varying length must append its size, as
+Boost.Hash2 does for containers. An adversary finds collisions by solving linear
+equations. `hash_algorithm_is_avalanching` stays `false`: a flipped bit changes the result by the same key each time.
+
 ### `digest`
 
 `xstd::digest<T, H>` runs the same seeded prototype over the same `hash_append` as

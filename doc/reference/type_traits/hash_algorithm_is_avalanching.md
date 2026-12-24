@@ -16,7 +16,8 @@ Whether a hash algorithm avalanches, as Boost.Unordered asks of a hasher.
 
 A [*Cpp17UnaryTypeTrait*](https://eel.is/c++draft/meta.rqmts) whose base characteristic is `true_type` for every
 Boost.Hash2 algorithm but `fnv1a_32` and `fnv1a_64`, for `boost::hash2::hmac<H>` exactly where it is for `H`, and
-`false_type` otherwise, [`hash2_combine`](../functional/hash2_combine.md) included.
+`false_type` otherwise, [`hash2_combine`](../functional/hash2_combine.md) and
+[`hash2_zobrist`](../functional/hash2_zobrist.md) included.
 
 `true` means that flipping any one bit of the input flips each bit of the result with probability ½, measured through
 `hash`'s whole path: the seed, `hash_append` and the fold to `size_t`.

@@ -81,6 +81,7 @@ target_sources(
         include/xstd/misc/functional/digest.hpp
         include/xstd/misc/functional/hash.hpp
         include/xstd/misc/functional/hash2_combine.hpp
+        include/xstd/misc/functional/hash2_zobrist.hpp
         include/xstd/misc/type_traits.hpp
         include/xstd/misc/type_traits/conditional_data_member.hpp
         include/xstd/misc/type_traits/empty_base_type.hpp

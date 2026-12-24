@@ -64,6 +64,7 @@ counterpart sits beside its nearest kin, citing the kin's clause where one is sh
 | `hash` | Generalizes | [[unord.hash]](https://eel.is/c++draft/unord.hash) meeting the [*Cpp17Hash*](https://eel.is/c++draft/hash.requirements) requirements for every key the standard hashes and any other key with a `hash_append`, under a Boost.Hash2 algorithm the caller names and seeds, after [N3980](https://wg21.link/n3980)'s `uhash` |
 | `digest` | Proposed | [N3980](https://wg21.link/n3980)'s `uhash`, returning the algorithm's whole result, here with a seed |
 | `hash2_combine` | New | none in the standard: `boost::hash_combine` in the form Boost.Hash2 asks of a hash algorithm |
+| `hash2_zobrist` | New | none in the standard: [Zobrist hashing](https://www.chessprogramming.org/Zobrist_Hashing) in the form Boost.Hash2 asks of a hash algorithm |
 | `hash_algorithm` | New | none in the standard: Boost.Hash2's documented requirements on a hash algorithm, as a concept |
 | `hash_algorithm_is_avalanching` | New | none in the standard: Boost.Unordered's `hash_is_avalanching` asks the same of a hasher, and this asks it of an algorithm |
 | `container_compatible_range` | Copied | [[container.intro.reqmts]/2](https://eel.is/c++draft/container.intro.reqmts#2) as a concept users can name |
@@ -110,6 +111,8 @@ What each entity builds on in C++, and, for an entity that introduces a name or 
   which asks it of a hasher.
 - **`hash2_combine`:** Boost's [`hash_combine`](https://www.boost.org/doc/libs/latest/libs/container_hash/doc/html/hash.html#ref_hash_combine),
   whose mixing it uses unchanged.
+- **`hash2_zobrist`:** A. L. Zobrist, *A New Hashing Method with Application for Game Playing* (1970), and the
+  [tables of random keys](https://www.chessprogramming.org/Zobrist_Hashing) that chess programs xor.
 - **`digest`, and its formatter:**
     - **C++:** [N3980](https://wg21.link/n3980)'s `uhash` returns the algorithm's whole result, as `digest` does.
       Boost.Hash2's `to_string` writes it as hex, as the formatter does.
