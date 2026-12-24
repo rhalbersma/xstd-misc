@@ -37,11 +37,11 @@ class hash2_zobrist
         // Each word's keys are a constant of their own, which keeps their evaluation within a compiler's limits.
         template<std::size_t Word>
         static constexpr auto keys_of = []() -> word_keys {
-                auto keys = word_keys();
+                auto table = word_keys();
                 for (std::size_t bit = 0; bit < word_bits; ++bit) {
-                        keys[bit] = boost::hash2::xxhash_64((Word * word_bits) + bit + 1).result();
+                        table[bit] = boost::hash2::xxhash_64((Word * word_bits) + bit + 1).result();
                 }
-                return keys;
+                return table;
         }();
 
         static constexpr auto keys = []<std::size_t... Words>(std::index_sequence<Words...>) -> std::array<word_keys, NumWords> {
