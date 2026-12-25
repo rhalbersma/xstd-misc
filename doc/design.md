@@ -545,7 +545,7 @@ would collide with this one at compile time rather than replace it in silence.
 ## Requirements and evolution
 
 xstd-misc requires a conforming [C++20](https://wg21.link/N4861) compiler, and the
-CMake project CMake 3.28 or later, exporting the header-only `xstd::misc` target.
+CMake project CMake 4.2 or later, exporting the header-only `xstd::misc` target.
 Consumers build neither the tests nor their dependencies. New facilities should
 stay small, portable and motivated by current practice; one that enters the
 standard library can be retired, and the baseline can advance once a later

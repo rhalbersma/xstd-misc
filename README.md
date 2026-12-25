@@ -83,7 +83,7 @@ CheckOptions:
 ## Requirements
 
 - A conforming [C++20](https://wg21.link/N4861) compiler
-- CMake 3.28 or later when using the supplied CMake project
+- CMake 4.2 or later when using the supplied CMake project
 - [Boost.Hash2](https://www.boost.org/doc/libs/latest/libs/hash2/) 1.89 or later, the first with `xxh3_128`, header-only,
   only where an opt-in hashing header is included, and a `Boost::hash2` the consumer links itself
 
@@ -113,7 +113,7 @@ cmake --preset no-tests   # or: cmake -S . -B build/no-tests -DBUILD_TESTING=OFF
 cmake --install build/no-tests --prefix /where/you/want/it
 ```
 
-The version file is written `SameMinorVersion`, so `find_package(xstd-misc 0.2.0)` accepts 0.2.x and rejects 0.3.0.
+The version file is written `SameMinorVersion`, so `find_package(xstd-misc 0.5.0)` accepts 0.5.x and rejects 0.6.0.
 
 ### `add_subdirectory`, against a vendored copy
 
@@ -133,7 +133,7 @@ include(FetchContent)
 FetchContent_Declare(
     xstd-misc
     GIT_REPOSITORY https://github.com/rhalbersma/xstd-misc.git
-    GIT_TAG v0.3.0 # The newest release; main carries what has merged since.
+    GIT_TAG v0.5.1 # The newest release; main carries what has merged since.
 )
 FetchContent_MakeAvailable(xstd-misc)
 

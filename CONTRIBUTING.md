@@ -90,7 +90,7 @@ The library itself needs no dependency. Its opt-in hashing headers need the head
 | Tool | Needed for | Notes |
 | :--- | :--------- | :---- |
 | A conforming C++20 compiler | everything | Same requirement as the library; see the table in [README.md](README.md) for the versions under CI |
-| [CMake](https://cmake.org/) 3.28+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Noble's suffices; `setup-toolchain.sh` installs the newer one CI builds with, from Kitware's apt archive |
+| [CMake](https://cmake.org/) 4.2+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Noble's is older; `setup-toolchain.sh` installs a newer one, from Kitware's apt archive |
 | [Boost.Test](https://www.boost.org/doc/libs/latest/libs/test/) 1.70+ | the unit tests under `test/src/` | The floor the CMake project asks for, shared with the other xstd repositories; declared in the checked-in [`vcpkg.json`](vcpkg.json) manifest, the `*-vcpkg` presets pick it up from a `VCPKG_ROOT`-configured vcpkg, or install it with your system package manager |
 | [Boost.Unordered](https://www.boost.org/doc/libs/latest/libs/unordered/) | the tests running `xstd::hasher` in an open-addressing container | Found quietly: without it those tests compile to a placeholder, so CI installs it through the [`vcpkg.json`](vcpkg.json) `test` feature |
 | [gcovr](https://gcovr.com/) | reproducing the coverage gate | `setup-toolchain.sh` installs the coverage job's version, hash-pinned in cpp-ci's `install-gcovr` action |
@@ -121,7 +121,7 @@ this repository's own:
 - GCC 15 and 16 from the Ubuntu toolchain PPA, and the GCC trunk snapshot the development rung uses, as `g++-17`;
 - clang 22, 23 and trunk, as `clang++-24`, each with its clang-tidy, and clang-format 22 and libc++ 22, from apt.llvm.org;
 - GCC 15's 32-bit multilib, for the i686 leg;
-- CMake from Kitware's apt archive, the release CI builds with;
+- CMake 4.2 or later, from Kitware's apt archive;
 - the coverage job's gcovr, from PyPI, pinned by hash;
 - actionlint at the release the actionlint job installs, and vcpkg at the commit CI's jobs check out, for
   `CI_LOCAL_DEPS=vcpkg`;
@@ -210,7 +210,9 @@ Before a push, [`tools/ci-local.sh`](tools/ci-local.sh) runs the GitHub Actions 
 `setup-toolchain.sh` installs, so a change is green here before it waits on CI's runners. The legs from cpp-ci's shared
 workflows run through cpp-ci's `tools/ci_local.py`, from the same pinned checkout, which reads them from this
 repository's workflow stubs, so a leg a stub adds or drops is added or dropped here too; this repository's own legs,
-audit, draft and site, run in `ci-local.sh` beside them:
+audit, draft and site, run in `ci-local.sh` beside them. The legs CI runs in a `debian:testing` container run in one
+here too, which takes Docker: `--list` marks them, the first run of a week builds the image, and `--toolchain host` uses
+this machine's compilers instead, for a run that `tools/enqueue.sh` does not accept:
 
 - the suite on GCC 15, 16 and 17-SVN, and on clang 22, 23 and 24-SVN, each clang on its own rung's libstdc++;
 - the libc++ 22 leg, and the i686 leg, at `-m32` in Debug;
