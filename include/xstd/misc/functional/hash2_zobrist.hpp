@@ -34,19 +34,29 @@ class hash2_zobrist
         std::uint64_t m_hash = 0;
         std::uint64_t m_size = 0; // of the message so far, in bytes
 
-        // Each word's keys are a constant of their own, which keeps their evaluation within a compiler's limits.
         template<std::size_t Word>
-        static constexpr auto keys_of = []() -> word_keys {
+        [[nodiscard]] static consteval auto make_keys() noexcept
+                -> word_keys
+        {
                 auto table = word_keys();
                 for (std::size_t bit = 0; bit < word_bits; ++bit) {
                         table[bit] = boost::hash2::xxhash_64((Word * word_bits) + bit + 1).result();
                 }
                 return table;
-        }();
+        }
 
-        static constexpr auto keys = []<std::size_t... Words>(std::index_sequence<Words...>) -> std::array<word_keys, NumWords> {
+        // Each word's keys are a constant of their own, which keeps their evaluation within a compiler's limits.
+        template<std::size_t Word>
+        static constexpr word_keys keys_of = make_keys<Word>();
+
+        template<std::size_t... Words>
+        [[nodiscard]] static consteval auto make_table(std::index_sequence<Words...>) noexcept
+                -> std::array<word_keys, NumWords>
+        {
                 return {{keys_of<Words>...}};
-        }(std::make_index_sequence<NumWords>());
+        }
+
+        static constexpr std::array<word_keys, NumWords> keys = make_table(std::make_index_sequence<NumWords>());
 
 public:
         using result_type = std::uint64_t;
