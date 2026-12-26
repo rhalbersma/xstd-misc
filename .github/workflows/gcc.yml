@@ -30,7 +30,7 @@ jobs:
   gcc_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@4deefbc4e03cda5b5b0d335a9fa8c83037d52c33 # v0.26.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.26.0
     with:
       reduce_on_pr: true
 
@@ -39,7 +39,7 @@ jobs:
   i686:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@4deefbc4e03cda5b5b0d335a9fa8c83037d52c33 # v0.26.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.26.0
     with:
       arch: x86
       tiers: stable
@@ -50,7 +50,7 @@ jobs:
   hardened:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@4deefbc4e03cda5b5b0d335a9fa8c83037d52c33 # v0.26.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.26.0
     with:
       tiers: stable
       build_types: Release
@@ -61,7 +61,7 @@ jobs:
   gcc_bmi2:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@4deefbc4e03cda5b5b0d335a9fa8c83037d52c33 # v0.26.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.26.0
     with:
       tiers: stable
       build_types: Release
@@ -73,7 +73,7 @@ jobs:
   std_test_suites:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@4deefbc4e03cda5b5b0d335a9fa8c83037d52c33 # v0.26.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.26.0
     with:
       tiers: development
       build_types: Debug
