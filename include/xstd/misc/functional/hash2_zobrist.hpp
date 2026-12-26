@@ -47,7 +47,7 @@ class hash2_zobrist
 
         // Each word's keys are a constant of their own, which keeps their evaluation within a compiler's limits.
         template<std::size_t Word>
-        static constexpr word_keys keys_of = make_keys<Word>();
+        static constexpr auto keys_of = make_keys<Word>();
 
         template<std::size_t... Words>
         [[nodiscard]] static constexpr auto make_table(std::index_sequence<Words...>) noexcept
@@ -56,7 +56,7 @@ class hash2_zobrist
                 return {{keys_of<Words>...}};
         }
 
-        static constexpr std::array<word_keys, NumWords> keys = make_table(std::make_index_sequence<NumWords>());
+        static constexpr auto keys = make_table(std::make_index_sequence<NumWords>());
 
 public:
         using result_type = std::uint64_t;
