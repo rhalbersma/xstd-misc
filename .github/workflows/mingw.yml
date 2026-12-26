@@ -30,7 +30,7 @@ jobs:
   mingw_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/mingw.yml@12d8e2cb7d5adfabfded27a8547d09c449ef03cc # v0.26.0
+    uses: rhalbersma/cpp-ci/.github/workflows/mingw.yml@932ca451687aca09eddd3c30edea341eb70168eb # v0.26.0
     with:
       reduce_on_pr: true
 
