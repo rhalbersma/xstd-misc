@@ -35,7 +35,7 @@ class hash2_zobrist
         std::uint64_t m_size = 0; // of the message so far, in bytes
 
         template<std::size_t Word>
-        [[nodiscard]] static consteval auto make_keys() noexcept
+        [[nodiscard]] static constexpr auto make_keys() noexcept
                 -> word_keys
         {
                 auto table = word_keys();
@@ -47,16 +47,16 @@ class hash2_zobrist
 
         // Each word's keys are a constant of their own, which keeps their evaluation within a compiler's limits.
         template<std::size_t Word>
-        static constexpr word_keys keys_of = make_keys<Word>();
+        static constexpr auto keys_of = make_keys<Word>();
 
         template<std::size_t... Words>
-        [[nodiscard]] static consteval auto make_table(std::index_sequence<Words...>) noexcept
+        [[nodiscard]] static constexpr auto make_table(std::index_sequence<Words...>) noexcept
                 -> std::array<word_keys, NumWords>
         {
                 return {{keys_of<Words>...}};
         }
 
-        static constexpr std::array<word_keys, NumWords> keys = make_table(std::make_index_sequence<NumWords>());
+        static constexpr auto keys = make_table(std::make_index_sequence<NumWords>());
 
 public:
         using result_type = std::uint64_t;
