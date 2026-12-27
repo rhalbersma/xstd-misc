@@ -4,10 +4,10 @@ Each release of xstd-misc, newest first. A version is a tag `vX.Y.Z` matching `p
 [CMakeLists.txt](CMakeLists.txt); an entry is written from the pull requests merged since the previous tag, grouped
 by what a user of the library meets. The numbers are this repository's pull requests.
 
-## Unreleased
+## 0.5.2 (2026-12-27)
 
 - `xstd::hash2_zobrist` compiles with Xcode 16.4, with the same keys.
-- CI runs on rhalbersma/cpp-ci v0.27.0, which leaves out the tests whose inputs are what they were when they last passed.
+- CI runs on rhalbersma/cpp-ci v0.27.1, which leaves out the tests whose inputs are what they were when they last passed.
 
 ## 0.5.1 (2026-12-25)
 
