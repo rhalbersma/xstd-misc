@@ -24,7 +24,7 @@ jobs:
     name: config drift
     runs-on: ubuntu-24.04
     steps:
-      - uses: rhalbersma/cpp-ci/.github/actions/config-drift@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.27.0
+      - uses: rhalbersma/cpp-ci/.github/actions/config-drift@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
         with:
           repositories: rhalbersma/xstd-misc rhalbersma/xstd-ints rhalbersma/xstd-bits rhalbersma/tabula
           files: .clang-format .clang-tidy CMakePresets.json .gitignore .github/codecov.yml .github/dependabot.yml

@@ -9,8 +9,8 @@
 
 prefix = "XSTD_MISC"
 copyright = "2014-2026"
-pin = "bcaca720b5fc6b3105c638f1580e0d487fd4fd43"
-release = "v0.27.0"
+pin = "b8a8812cefbdab8185d009dacaa2e5d63ddc68ac"
+release = "v0.27.1"
 
 [readme]
 repository = "rhalbersma/xstd-misc"
@@ -89,9 +89,9 @@ hash2-develop:
         persist-credentials: false
 
     # The runner's own CMake is older than the 4.2 the project asks for.
-    - uses: rhalbersma/cpp-ci/.github/actions/install-cmake@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.27.0
+    - uses: rhalbersma/cpp-ci/.github/actions/install-cmake@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
 
-    - uses: rhalbersma/cpp-ci/.github/actions/install-gcc@bcaca720b5fc6b3105c638f1580e0d487fd4fd43 # v0.27.0
+    - uses: rhalbersma/cpp-ci/.github/actions/install-gcc@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
       with:
         version: "15"
         trunk: "false"

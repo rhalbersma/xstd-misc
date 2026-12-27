@@ -7,7 +7,7 @@ cmake_minimum_required(VERSION 4.2)
 project(consumer_find_package LANGUAGES CXX)
 
 # CMAKE_PREFIX_PATH names the install tree the caller just populated.
-find_package(xstd-misc 0.5.1 CONFIG REQUIRED)
+find_package(xstd-misc 0.5.2 CONFIG REQUIRED)
 
 add_executable(main ../main.cpp)
 target_link_libraries(main PRIVATE xstd::misc)
