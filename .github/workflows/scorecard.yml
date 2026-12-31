@@ -30,4 +30,4 @@ jobs:
       security-events: write
       id-token: write
       actions: read
-    uses: rhalbersma/cpp-ci/.github/workflows/scorecard.yml@b8a8812cefbdab8185d009dacaa2e5d63ddc68ac # v0.27.1
+    uses: rhalbersma/cpp-ci/.github/workflows/scorecard.yml@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
