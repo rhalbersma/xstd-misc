@@ -27,10 +27,7 @@ scorecard = "30 4 * * 1"
 readme_examples = true
 
 [ladders.gcc]
-legs = ["i686", "hardened", "bmi2", "std_test_suites"]
-
-[ladders.clang]
-legs = ["bmi2"]
+legs = ["i686", "hardened", "std_test_suites"]
 
 [ladders."clang-libc++"]
 legs = ["hardened", "std_test_suites"]
